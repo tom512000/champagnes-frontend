@@ -1,0 +1,82 @@
+import { Wine, Plus, BarChart3, Sparkles } from 'lucide-react';
+import { Button } from './button';
+
+interface HeaderProps {
+    onAddCapsule: () => void;
+    activeTab: string;
+    onTabChange: (tab: string) => void;
+}
+
+export function Header({ onAddCapsule, activeTab, onTabChange }: HeaderProps) {
+    const tabs = [
+        { id: 'collection', label: 'Ma Collection', icon: Wine },
+        { id: 'stats', label: 'Statistiques', icon: BarChart3 },
+        { id: 'showcase', label: 'Vitrine', icon: Sparkles },
+    ];
+
+    return (
+        <header className="sticky top-0 z-50 border-b border-border bg-card/80 backdrop-blur-xl">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="flex h-16 items-center justify-between sm:h-20">
+                    {/* Logo */}
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary sm:h-12 sm:w-12">
+                            <Wine className="h-5 w-5 text-primary-foreground sm:h-6 sm:w-6" />
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="font-serif text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                                CapsuLuxe
+                            </span>
+                            <span className="hidden text-xs text-muted-foreground sm:block">
+                                Collection de Prestige
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Navigation - Desktop */}
+                    <nav className="hidden items-center gap-1 md:flex">
+                        {tabs.map((tab) => (
+                            <button
+                                key={tab.id}
+                                onClick={() => onTabChange(tab.id)}
+                                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${activeTab === tab.id
+                                    ? 'bg-primary/10 text-primary'
+                                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                                    }`}
+                            >
+                                <tab.icon className="h-4 w-4" />
+                                {tab.label}
+                            </button>
+                        ))}
+                    </nav>
+
+                    {/* Add Button */}
+                    <Button
+                        onClick={onAddCapsule}
+                        className="group gap-2 bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-300 hover:shadow-xl hover:shadow-primary/30"
+                    >
+                        <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
+                        <span className="hidden sm:inline">Ajouter</span>
+                    </Button>
+                </div>
+
+                {/* Navigation - Mobile */}
+                <nav className="flex items-center gap-1 border-t border-border py-2 md:hidden">
+                    {tabs.map((tab) => (
+                        <button
+                            key={tab.id}
+                            onClick={() => onTabChange(tab.id)}
+                            className={`flex flex-1 flex-col items-center gap-1 rounded-lg py-2 text-xs font-medium transition-all duration-200 ${activeTab === tab.id
+                                ? 'bg-primary/10 text-primary'
+                                : 'text-muted-foreground'
+                                }`}
+                        >
+                            <tab.icon className="h-4 w-4" />
+                            {tab.label}
+                        </button>
+                    ))}
+                </nav>
+            </div>
+        </header>
+    );
+}
