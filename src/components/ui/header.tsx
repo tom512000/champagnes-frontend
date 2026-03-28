@@ -25,10 +25,10 @@ export function Header({ onAddCapsule, activeTab, onTabChange }: HeaderProps) {
                         </div>
                         <div className="flex flex-col">
                             <span className="font-serif text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                                CapsuLuxe
+                                Champagnes
                             </span>
                             <span className="hidden text-xs text-muted-foreground sm:block">
-                                Collection de Prestige
+                                Collection de capsules
                             </span>
                         </div>
                     </div>
