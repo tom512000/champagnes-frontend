@@ -18,6 +18,8 @@ import { getTailles, tailleSelector } from './store/slices/taille-slice';
 import { getEtats, etatSelector } from './store/slices/etat-slice';
 import { getMatieres, matiereSelector } from './store/slices/matiere-slice';
 import { getCouleurs, couleurSelector } from './store/slices/couleur-slice';
+import { getDecorations, decorationSelector } from './store/slices/decoration-slice';
+import { getInscriptions, inscriptionSelector } from './store/slices/inscription-slice';
 import './App.css';
 
 export default function App() {
@@ -27,6 +29,8 @@ export default function App() {
     const { etats } = useSelector(etatSelector);
     const { matieres } = useSelector(matiereSelector);
     const { couleurs } = useSelector(couleurSelector);
+    const { decorations } = useSelector(decorationSelector);
+    const { inscriptions } = useSelector(inscriptionSelector);
     const [capsules, setCapsules] = useState<Capsule[]>(SAMPLE_CAPSULES);
     const [activeTab, setActiveTab] = useState('collection');
     const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -55,6 +59,8 @@ export default function App() {
         dispatch(getEtats());
         dispatch(getMatieres());
         dispatch(getCouleurs());
+        dispatch(getDecorations());
+        dispatch(getInscriptions());
     }, []);
 
     // Get unique producers for filter
