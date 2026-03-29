@@ -1,5 +1,5 @@
 import { Wine, Star, TrendingUp, Heart, Award, Calendar } from 'lucide-react';
-import { APICapsule, RARITY_CONFIG } from '../../utils/types';
+import { APICapsule } from '../../utils/types';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Progress } from '../ui/progress';
 import {
@@ -19,18 +19,28 @@ interface StatsDashboardProps {
 }
 
 export function StatsDashboard({ capsules }: StatsDashboardProps) {
-	// Calculate statistics
+	// Calculate statistics from API structure
 	const totalCapsules = capsules.length;
-	const totalValue = capsules.reduce((sum, c) => sum + (c.estimatedValue || 0), 0);
-	const averageRating = totalCapsules > 0
-		? capsules.reduce((sum, c) => sum + c.rating, 0) / totalCapsules
+	const allItems = capsules.flatMap((capsule) => capsule.capsuleItems || []);
+	const totalItems = allItems.length;
+
+	const totalValue = allItems.reduce((sum, item) => {
+		const parsed = Number(item.prixEstime);
+		return Number.isFinite(parsed) ? sum + parsed : sum;
+	}, 0);
+
+	const averageRating = totalItems > 0
+		? allItems.reduce((sum, item) => sum + item.etat.note, 0) / totalItems
 		: 0;
-	const favoritesCount = capsules.filter((c) => c.isFavorite).length;
-	const legendaryCount = capsules.filter((c) => c.rarity === 'legendary').length;
+
+	const favoritesCount = capsules.filter((capsule) => capsule.isFavorite).length;
+	const museletCount = capsules.filter((capsule) => capsule.muselet).length;
+	const multiColorCount = capsules.filter((capsule) => capsule.couleurs.length > 1).length;
 
 	// Producer distribution
-	const producerCounts = capsules.reduce((acc, c) => {
-		acc[c.producer] = (acc[c.producer] || 0) + 1;
+	const producerCounts = capsules.reduce((acc, capsule) => {
+		const producerName = capsule.producteur?.nom || 'Inconnu';
+		acc[producerName] = (acc[producerName] || 0) + 1;
 		return acc;
 	}, {} as Record<string, number>);
 
@@ -39,33 +49,31 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 		.slice(0, 5)
 		.map(([name, count]) => ({ name, count }));
 
-	// Rarity distribution
-	const rarityDistribution = Object.keys(RARITY_CONFIG).map((rarity) => ({
-		name: RARITY_CONFIG[rarity as keyof typeof RARITY_CONFIG].label,
-		value: capsules.filter((c) => c.rarity === rarity).length,
-		rarity,
-	}));
-
-	const RARITY_COLORS: Record<string, string> = {
-		'common': '#a1a1aa',
-		'uncommon': '#10b981',
-		'rare': '#0ea5e9',
-		'very-rare': '#f59e0b',
-		'legendary': '#d4af37',
-	};
-
-	// Year distribution
-	const yearCounts = capsules.reduce((acc, c) => {
-		if (c.year) {
-			const decade = Math.floor(c.year / 10) * 10;
-			acc[decade] = (acc[decade] || 0) + 1;
-		}
+	// Material distribution
+	const materialCounts = capsules.reduce((acc, capsule) => {
+		const materialName = capsule.matiere?.nom || 'Inconnue';
+		acc[materialName] = (acc[materialName] || 0) + 1;
 		return acc;
-	}, {} as Record<number, number>);
+	}, {} as Record<string, number>);
 
-	const yearData = Object.entries(yearCounts)
-		.sort(([a], [b]) => Number(a) - Number(b))
-		.map(([decade, count]) => ({ decade: `${decade}s`, count }));
+	const materialDistribution = Object.entries(materialCounts)
+		.sort(([, a], [, b]) => b - a)
+		.map(([name, value], index) => ({
+			name,
+			value,
+			color: ['#d97706', '#0ea5e9', '#10b981', '#f97316', '#8b5cf6', '#64748b'][index % 6],
+		}));
+
+	// Condition distribution from capsule items
+	const conditionCounts = allItems.reduce((acc, item) => {
+		const conditionLabel = item.etat?.libelle || 'Inconnu';
+		acc[conditionLabel] = (acc[conditionLabel] || 0) + 1;
+		return acc;
+	}, {} as Record<string, number>);
+
+	const conditionData = Object.entries(conditionCounts)
+		.sort(([, a], [, b]) => b - a)
+		.map(([condition, count]) => ({ condition, count }));
 
 	const stats = [
 		{
@@ -76,7 +84,7 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 			bgColor: 'bg-primary/10',
 		},
 		{
-			title: 'Valeur Totale',
+			title: 'Valeur Estimee',
 			value: `${totalValue.toLocaleString()} EUR`,
 			icon: TrendingUp,
 			color: 'text-emerald-600',
@@ -97,18 +105,15 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 			bgColor: 'bg-red-100',
 		},
 		{
-			title: 'Legendaires',
-			value: legendaryCount,
+			title: 'Avec Muselet',
+			value: museletCount,
 			icon: Award,
 			color: 'text-primary',
 			bgColor: 'bg-primary/10',
 		},
 		{
-			title: 'Cette Annee',
-			value: capsules.filter((c) => {
-				const thisYear = new Date().getFullYear();
-				return c.acquired && new Date(c.acquired).getFullYear() === thisYear;
-			}).length,
+			title: 'Multi-couleurs',
+			value: multiColorCount,
 			icon: Calendar,
 			color: 'text-sky-600',
 			bgColor: 'bg-sky-100',
@@ -148,44 +153,50 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 
 			{/* Charts */}
 			<div className="grid gap-6 lg:grid-cols-2">
-				{/* Rarity Distribution */}
+				{/* Material Distribution */}
 				<Card>
 					<CardHeader>
-						<CardTitle className="font-serif">Repartition par Rarete</CardTitle>
+						<CardTitle className="font-serif">Repartition par Matiere</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<div className="h-64">
-							<ResponsiveContainer width="100%" height="100%">
-								<PieChart>
-									<Pie
-										data={rarityDistribution.filter((d) => d.value > 0)}
-										cx="50%"
-										cy="50%"
-										innerRadius={60}
-										outerRadius={80}
-										paddingAngle={5}
-										dataKey="value"
-										label={({ name, value }) => `${name}: ${value}`}
-									>
-										{rarityDistribution.map((entry) => (
-											<Cell key={entry.rarity} fill={RARITY_COLORS[entry.rarity]} />
-										))}
-									</Pie>
-									<Tooltip />
-								</PieChart>
-							</ResponsiveContainer>
-						</div>
-						<div className="mt-4 flex flex-wrap justify-center gap-3">
-							{rarityDistribution.map((item) => (
-								<div key={item.rarity} className="flex items-center gap-2">
-									<div
-										className="h-3 w-3 rounded-full"
-										style={{ backgroundColor: RARITY_COLORS[item.rarity] }}
-									/>
-									<span className="text-xs text-muted-foreground">{item.name}</span>
+						{materialDistribution.length > 0 ? (
+							<>
+								<div className="h-64">
+									<ResponsiveContainer width="100%" height="100%">
+										<PieChart>
+											<Pie
+												data={materialDistribution}
+												cx="50%"
+												cy="50%"
+												innerRadius={60}
+												outerRadius={84}
+												paddingAngle={3}
+												dataKey="value"
+												label={({ name, value }) => `${name}: ${value}`}
+											>
+												{materialDistribution.map((entry) => (
+													<Cell key={entry.name} fill={entry.color} />
+												))}
+											</Pie>
+											<Tooltip />
+										</PieChart>
+									</ResponsiveContainer>
 								</div>
-							))}
-						</div>
+								<div className="mt-4 flex flex-wrap justify-center gap-3">
+									{materialDistribution.map((item) => (
+										<div key={item.name} className="flex items-center gap-2">
+											<div
+												className="h-3 w-3 rounded-full"
+												style={{ backgroundColor: item.color }}
+											/>
+											<span className="text-xs text-muted-foreground">{item.name}</span>
+										</div>
+									))}
+								</div>
+							</>
+						) : (
+							<p className="text-center text-muted-foreground">Aucune donnee de matiere disponible</p>
+						)}
 					</CardContent>
 				</Card>
 
@@ -217,17 +228,17 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 					</CardContent>
 				</Card>
 
-				{/* Year Distribution */}
-				{yearData.length > 0 && (
+				{/* Condition Distribution */}
+				{conditionData.length > 0 && (
 					<Card className="lg:col-span-2">
 						<CardHeader>
-							<CardTitle className="font-serif">Capsules par Decennie</CardTitle>
+							<CardTitle className="font-serif">Repartition des Etats (Capsule Items)</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<div className="h-64">
 								<ResponsiveContainer width="100%" height="100%">
-									<BarChart data={yearData}>
-										<XAxis dataKey="decade" tick={{ fontSize: 12 }} />
+									<BarChart data={conditionData}>
+										<XAxis dataKey="condition" tick={{ fontSize: 12 }} />
 										<YAxis tick={{ fontSize: 12 }} />
 										<Tooltip
 											contentStyle={{
