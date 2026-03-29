@@ -136,37 +136,38 @@ export default function App() {
         handlePageChange(currentPage);
     };
 
-    const handleToggleFavorite = async () => {
-        // faire 2 if si viewingCapsule ou editingCapsule
-        if (editingCapsule) {
-            const formData: any = {
-                isFavorite: !editingCapsule.isFavorite
-            };
-            if (!editingCapsule.id) return;
-            await dispatch(updateCapsule({
-                key: editingCapsule.id,
-                formData
-            }));
+    const handleToggleFavorite = async (capsuleId: number) => {
+        const capsuleFromList = capsules.find((capsule) => capsule.id === capsuleId);
+        const capsuleFromDetail = viewingCapsule?.id === capsuleId ? viewingCapsule : null;
+        const capsuleFromEdit = editingCapsule?.id === capsuleId ? editingCapsule : null;
+
+        const capsuleToToggle = capsuleFromList || capsuleFromDetail || capsuleFromEdit;
+        if (!capsuleToToggle) return;
+
+        const nextIsFavorite = !capsuleToToggle.isFavorite;
+        const formData: any = {
+            isFavorite: nextIsFavorite,
+        };
+
+        await dispatch(updateCapsule({
+            key: capsuleId,
+            formData,
+        }));
+
+        if (viewingCapsule?.id === capsuleId) {
+            setViewingCapsule({
+                ...viewingCapsule,
+                isFavorite: nextIsFavorite,
+            });
+        }
+
+        if (editingCapsule?.id === capsuleId) {
             setEditingCapsule({
                 ...editingCapsule,
-                isFavorite: !editingCapsule.isFavorite
+                isFavorite: nextIsFavorite,
             });
-        } else if (viewingCapsule) {
-            const formData: any = {
-                isFavorite: !viewingCapsule.isFavorite
-            };
-            if (!viewingCapsule.id) return;
-            await dispatch(updateCapsule({
-                key: viewingCapsule.id,
-                formData
-            }));
-            if (viewingCapsule) {
-                setViewingCapsule({
-                    ...viewingCapsule,
-                    isFavorite: !viewingCapsule.isFavorite
-                });
-            }
         }
+
         handlePageChange(currentPage);
     };
 
@@ -270,7 +271,7 @@ export default function App() {
                             producers={producers}
                         />
 
-                        {isFetching ? (
+                        {isFetching && !capsules ? (
                             <div className="flex items-center justify-center py-12">
                                 <div className="text-muted-foreground">Chargement...</div>
                             </div>
