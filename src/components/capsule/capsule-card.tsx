@@ -1,4 +1,4 @@
-import { Heart, Star, Edit2, Eye } from 'lucide-react';
+import { Heart, Edit2, Eye } from 'lucide-react';
 import { APICapsule } from '../../utils/types';
 import { Badge } from '../ui/badge';
 
@@ -45,9 +45,6 @@ function CapsuleVisual({ capsule, size = 'md' }: { capsule: APICapsule; size?: '
 }
 
 export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMode = 'grid' }: CapsuleCardProps) {
-	const rating = capsule.capsuleItems[0]?.etat?.note || 3;
-	const etatLabel = capsule.capsuleItems[0]?.etat?.libelle || 'Non évalué';
-
 	if (viewMode === 'list') {
 		return (
 			<div className="group flex items-center gap-4 rounded-xl border border-border bg-card p-3 transition-all duration-300 hover:border-primary/30 hover:bg-card/80 hover:shadow-lg sm:gap-6 sm:p-4">
@@ -57,25 +54,13 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 					<div className="flex items-start justify-between gap-2">
 						<div className="min-w-0 flex-1">
 							<h3 className="truncate font-serif text-base font-semibold text-foreground sm:text-lg">
-								ID #{capsule.id}
+								Capsule #{capsule.id}
 							</h3>
 							<p className="truncate text-sm text-muted-foreground">{capsule.producteur.nom}</p>
-						</div>
-						<div className="flex items-center gap-1">
-							{[...Array(5)].map((_, i) => (
-								<Star
-									key={i}
-									className={`h-3 w-3 sm:h-4 sm:w-4 ${i < rating ? 'fill-primary text-primary' : 'text-muted'
-										}`}
-								/>
-							))}
 						</div>
 					</div>
 
 					<div className="mt-2 flex flex-wrap items-center gap-2">
-						<Badge variant="secondary" className="text-xs">
-							{etatLabel}
-						</Badge>
 						<Badge variant="outline" className="text-xs">
 							{capsule.matiere.nom}
 						</Badge>
@@ -91,8 +76,7 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 						className="rounded-lg p-2 transition-colors hover:bg-muted"
 					>
 						<Heart
-							className={`h-4 w-4 sm:h-5 sm:w-5 ${capsule.isFavorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground'
-								}`}
+							className={`h-4 w-4 sm:h-5 sm:w-5 ${capsule.isFavorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground'}`}
 						/>
 					</button>
 					<button
@@ -147,27 +131,16 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 					<p className="mt-1 text-sm text-muted-foreground">{capsule.producteur.nom}</p>
 				</div>
 
-				{/* Rating */}
-				<div className="flex items-center justify-center gap-1">
-					{[...Array(5)].map((_, i) => (
-						<Star
-							key={i}
-							className={`h-4 w-4 ${i < rating ? 'fill-primary text-primary' : 'text-muted'
-								}`}
-						/>
-					))}
-				</div>
-
 				{/* Meta info */}
 				<div className="flex flex-wrap items-center justify-center gap-2">
 					<Badge variant="outline" className="text-xs">
 						{capsule.matiere.nom}
 					</Badge>
-					<Badge variant="secondary" className="text-xs">
-						{etatLabel}
-					</Badge>
 					<Badge variant="outline" className="text-xs">
 						{capsule.taille.libelle}
+					</Badge>
+					<Badge variant="outline" className="text-xs">
+						{capsule.muselet ? 'Avec muselet' : 'Sans muselet'}
 					</Badge>
 				</div>
 
@@ -184,17 +157,6 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 						{capsule.lieu.nom}, {capsule.lieu.pays}
 					</p>
 				</div>
-
-				{/* Inscriptions */}
-				{capsule.inscriptions.length > 0 && (
-					<div className="flex flex-wrap justify-center gap-1">
-						{capsule.inscriptions.map((insc) => (
-							<Badge key={insc.id} variant="secondary" className="text-xs">
-								{insc.nom}
-							</Badge>
-						))}
-					</div>
-				)}
 
 				{/* Action buttons */}
 				<div className="flex gap-2 pt-2">
