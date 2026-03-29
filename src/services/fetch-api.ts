@@ -49,7 +49,7 @@ export default async function fetchApi(
         method,
         headers: {
             'Content-Type': 'application/json',
-            Accept: 'application/json',
+            Accept: 'application/ld+json',
             ...headers,
         },
         body: data ? JSON.stringify(data) : null,
@@ -78,7 +78,7 @@ export async function fetchApiLogin(data: object): Promise<{ status: number; jso
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            Accept: 'application/json',
+            Accept: 'application/ld+json',
         },
         body: data ? JSON.stringify(data) : null,
     });
@@ -192,7 +192,7 @@ export async function fetchApiDownload(
         cache: 'no-store',
         headers: {
             'Content-Type': 'application/json',
-            Accept: 'application/json',
+            Accept: 'application/ld+json',
             ...headers,
         },
         body: data ? JSON.stringify(data) : null,
