@@ -7,6 +7,8 @@ import matiereReducer from './slices/matiere-slice';
 import couleurReducer from './slices/couleur-slice';
 import decorationReducer from './slices/decoration-slice';
 import inscriptionReducer from './slices/inscription-slice';
+import capsuleReducer from './slices/capsule-slice';
+import capsuleItemReducer from './slices/capsule-item-slice';
 
 export const store = configureStore({
     reducer: {
@@ -18,6 +20,8 @@ export const store = configureStore({
         couleurs: couleurReducer,
         decorations: decorationReducer,
         inscriptions: inscriptionReducer,
+        capsules: capsuleReducer,
+        capsuleItems: capsuleItemReducer,
     },
 });
 
