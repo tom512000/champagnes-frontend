@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Dispatch } from 'redux';
 import { Header } from './components/ui/header';
 import { CapsuleCard } from './components/capsule/capsule-card';
 import { CapsuleFilters } from './components/capsule/capsule-filters';
@@ -12,7 +13,6 @@ import { SAMPLE_CAPSULES } from './utils/capsule-store';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from './components/ui/empty';
 import { Button } from './components/ui/button';
 import { Wine } from 'lucide-react';
-import { Dispatch } from '@reduxjs/toolkit';
 import { getTailles, tailleSelector } from './store/slices/taille-slice';
 import './App.css';
 
