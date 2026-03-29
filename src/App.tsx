@@ -13,12 +13,14 @@ import { SAMPLE_CAPSULES } from './utils/capsule-store';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from './components/ui/empty';
 import { Button } from './components/ui/button';
 import { Wine } from 'lucide-react';
+import { getProducteurs, producteurSelector } from './store/slices/producteur-slice';
 import { getTailles, tailleSelector } from './store/slices/taille-slice';
 import './App.css';
 
 export default function App() {
     const dispatch = useDispatch<Dispatch>();
     const { tailles } = useSelector(tailleSelector);
+    const { producteurs } = useSelector(producteurSelector);
     const [capsules, setCapsules] = useState<Capsule[]>(SAMPLE_CAPSULES);
     const [activeTab, setActiveTab] = useState('collection');
     const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -43,6 +45,7 @@ export default function App() {
 
     useEffect(() => {
         dispatch(getTailles());
+        dispatch(getProducteurs());
     }, []);
 
     // Get unique producers for filter
