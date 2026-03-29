@@ -1,57 +1,52 @@
 import { Heart, Star, Edit2, Eye } from 'lucide-react';
-import { Capsule, RARITY_CONFIG, CONDITION_CONFIG } from '../../utils/types';
+import { APICapsule } from '../../utils/types';
 import { Badge } from '../ui/badge';
 
 interface CapsuleCardProps {
-	capsule: Capsule;
-	onEdit: (capsule: Capsule) => void;
-	onView: (capsule: Capsule) => void;
-	onToggleFavorite: (id: string) => void;
+	capsule: APICapsule;
+	onEdit: (capsule: APICapsule) => void;
+	onView: (capsule: APICapsule) => void;
+	onToggleFavorite: (id: number) => void;
 	viewMode?: 'grid' | 'list';
 }
 
-function CapsuleVisual({ capsule, size = 'md' }: { capsule: Capsule; size?: 'sm' | 'md' | 'lg' }) {
+function CapsuleVisual({ capsule, size = 'md' }: { capsule: APICapsule; size?: 'sm' | 'md' | 'lg' }) {
 	const sizeClasses = {
 		sm: 'h-16 w-16',
 		md: 'h-24 w-24 sm:h-28 sm:w-28',
 		lg: 'h-32 w-32',
 	};
 
-	const getPattern = () => {
-		switch (capsule.pattern) {
-			case 'striped':
-				return `repeating-linear-gradient(45deg, ${capsule.color}, ${capsule.color} 4px, ${capsule.secondaryColor || '#d4af37'} 4px, ${capsule.secondaryColor || '#d4af37'} 8px)`;
-			case 'dotted':
-				return `radial-gradient(circle at 25% 25%, ${capsule.secondaryColor || '#d4af37'} 2px, transparent 2px), radial-gradient(circle at 75% 75%, ${capsule.secondaryColor || '#d4af37'} 2px, transparent 2px), ${capsule.color}`;
-			case 'checkered':
-				return `repeating-conic-gradient(${capsule.color} 0% 25%, ${capsule.secondaryColor || '#d4af37'} 0% 50%) 50% / 16px 16px`;
-			case 'gradient':
-				return `linear-gradient(135deg, ${capsule.color} 0%, ${capsule.secondaryColor || capsule.color} 100%)`;
-			default:
-				return capsule.color;
-		}
-	};
+	const imagePath = capsule.image ? `/assets/capsules/${capsule.image}` : '';
+	const primaryColor = capsule.couleurs[0]?.nom || 'transparent';
 
 	return (
 		<div
-			className={`${sizeClasses[size]} relative shrink-0 rounded-full shadow-lg ring-2 ring-primary/20 transition-all duration-300 group-hover:shadow-xl group-hover:ring-primary/40`}
-			style={{ background: getPattern() }}
+			className={`${sizeClasses[size]} relative shrink-0 rounded-full shadow-lg ring-2 ring-primary/20 transition-all duration-300 group-hover:shadow-xl group-hover:ring-primary/40 overflow-hidden`}
 		>
+			{imagePath ? (
+				<img
+					src={imagePath}
+					alt={`Capsule ${capsule.id}`}
+					className="w-full h-full object-cover"
+				/>
+			) : (
+				<div
+					className="w-full h-full"
+					title={primaryColor}
+				/>
+			)}
 			{/* Shine effect */}
-			<div className="absolute inset-0 rounded-full bg-linear-to-br from-white/30 via-transparent to-transparent" />
+			<div className="absolute inset-0 rounded-full bg-linear-to-br from-white/20 via-transparent to-transparent" />
 			{/* Inner ring */}
 			<div className="absolute inset-2 rounded-full border border-white/20" />
-			{/* Center emblem */}
-			<div className="absolute inset-0 flex items-center justify-center">
-				<div className="h-6 w-6 rounded-full bg-white/20 backdrop-blur-sm sm:h-8 sm:w-8" />
-			</div>
 		</div>
 	);
 }
 
 export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMode = 'grid' }: CapsuleCardProps) {
-	const rarityConfig = RARITY_CONFIG[capsule?.rarity];
-	const conditionConfig = CONDITION_CONFIG[capsule?.condition];
+	const rating = capsule.capsuleItems[0]?.etat?.note || 3;
+	const etatLabel = capsule.capsuleItems[0]?.etat?.libelle || 'Non évalué';
 
 	if (viewMode === 'list') {
 		return (
@@ -62,15 +57,15 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 					<div className="flex items-start justify-between gap-2">
 						<div className="min-w-0 flex-1">
 							<h3 className="truncate font-serif text-base font-semibold text-foreground sm:text-lg">
-								{capsule.name}
+								ID #{capsule.id}
 							</h3>
-							<p className="truncate text-sm text-muted-foreground">{capsule.producer}</p>
+							<p className="truncate text-sm text-muted-foreground">{capsule.producteur.nom}</p>
 						</div>
 						<div className="flex items-center gap-1">
 							{[...Array(5)].map((_, i) => (
 								<Star
 									key={i}
-									className={`h-3 w-3 sm:h-4 sm:w-4 ${i < capsule.rating ? 'fill-primary text-primary' : 'text-muted'
+									className={`h-3 w-3 sm:h-4 sm:w-4 ${i < rating ? 'fill-primary text-primary' : 'text-muted'
 										}`}
 								/>
 							))}
@@ -78,16 +73,14 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 					</div>
 
 					<div className="mt-2 flex flex-wrap items-center gap-2">
-						<Badge variant="secondary" className={`text-xs ${rarityConfig?.color}`}>
-							{rarityConfig?.label}
+						<Badge variant="secondary" className="text-xs">
+							{etatLabel}
 						</Badge>
-						{capsule.year && (
-							<Badge variant="outline" className="text-xs">
-								{capsule.year}
-							</Badge>
-						)}
-						<span className={`text-xs ${conditionConfig?.color}`}>
-							{conditionConfig?.label}
+						<Badge variant="outline" className="text-xs">
+							{capsule.matiere.nom}
+						</Badge>
+						<span className="text-xs text-muted-foreground">
+							{capsule.lieu.nom} • {capsule.taille.libelle}
 						</span>
 					</div>
 				</div>
@@ -131,12 +124,14 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 				/>
 			</button>
 
-			{/* Rarity indicator */}
-			<div className="absolute left-3 top-3 z-10">
-				<Badge className={`text-xs shadow-lg ${rarityConfig?.color}`}>
-					{rarityConfig?.label}
-				</Badge>
-			</div>
+			{/* Decoration indicator */}
+			{capsule.decorations.length > 0 && (
+				<div className="absolute left-3 top-3 z-10">
+					<Badge className="text-xs shadow-lg bg-primary/90">
+						{capsule.decorations.length} décor
+					</Badge>
+				</div>
+			)}
 
 			{/* Capsule visual */}
 			<div className="flex items-center justify-center bg-linear-to-b from-muted/50 to-transparent px-6 pb-4 pt-14">
@@ -147,9 +142,9 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 			<div className="space-y-3 p-4 pt-0">
 				<div className="text-center">
 					<h3 className="font-serif text-lg font-semibold leading-tight text-foreground">
-						{capsule.name}
+						Capsule #{capsule.id}
 					</h3>
-					<p className="mt-1 text-sm text-muted-foreground">{capsule.producer}</p>
+					<p className="mt-1 text-sm text-muted-foreground">{capsule.producteur.nom}</p>
 				</div>
 
 				{/* Rating */}
@@ -157,7 +152,7 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 					{[...Array(5)].map((_, i) => (
 						<Star
 							key={i}
-							className={`h-4 w-4 ${i < capsule.rating ? 'fill-primary text-primary' : 'text-muted'
+							className={`h-4 w-4 ${i < rating ? 'fill-primary text-primary' : 'text-muted'
 								}`}
 						/>
 					))}
@@ -165,20 +160,41 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 
 				{/* Meta info */}
 				<div className="flex flex-wrap items-center justify-center gap-2">
-					{capsule.year && (
-						<Badge variant="outline" className="text-xs">
-							{capsule.year}
-						</Badge>
-					)}
-					<span className={`text-xs font-medium ${conditionConfig?.color}`}>
-						{conditionConfig?.label}
-					</span>
-					{capsule.estimatedValue && (
-						<Badge variant="secondary" className="text-xs">
-							{capsule.estimatedValue}EUR
-						</Badge>
-					)}
+					<Badge variant="outline" className="text-xs">
+						{capsule.matiere.nom}
+					</Badge>
+					<Badge variant="secondary" className="text-xs">
+						{etatLabel}
+					</Badge>
+					<Badge variant="outline" className="text-xs">
+						{capsule.taille.libelle}
+					</Badge>
 				</div>
+
+				{/* Colors and location */}
+				<div className="space-y-2">
+					<div className="flex flex-wrap justify-center gap-1">
+						{capsule.couleurs.map((couleur) => (
+							<span key={couleur.id} className="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">
+								{couleur.nom}
+							</span>
+						))}
+					</div>
+					<p className="text-xs text-center text-muted-foreground">
+						{capsule.lieu.nom}, {capsule.lieu.pays}
+					</p>
+				</div>
+
+				{/* Inscriptions */}
+				{capsule.inscriptions.length > 0 && (
+					<div className="flex flex-wrap justify-center gap-1">
+						{capsule.inscriptions.map((insc) => (
+							<Badge key={insc.id} variant="secondary" className="text-xs">
+								{insc.nom}
+							</Badge>
+						))}
+					</div>
+				)}
 
 				{/* Action buttons */}
 				<div className="flex gap-2 pt-2">

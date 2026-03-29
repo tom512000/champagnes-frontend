@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Star, Trash2 } from 'lucide-react';
-import { Capsule, RARITY_CONFIG, CONDITION_CONFIG } from '../../utils/types';
+import { APICapsule, RARITY_CONFIG, CONDITION_CONFIG } from '../../utils/types';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -34,9 +34,9 @@ import { FieldGroup, Field, FieldLabel } from '../ui/field';
 interface CapsuleModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	capsule?: Capsule | null;
-	onSave: (capsule: Capsule) => void;
-	onDelete?: (id: string) => void;
+	capsule?: APICapsule | null;
+	onSave: (capsule: APICapsule) => void;
+	onDelete?: (id: number) => void;
 }
 
 const PRESET_COLORS = [
@@ -48,7 +48,7 @@ const PRESET_COLORS = [
 export function CapsuleModal({ open, onOpenChange, capsule, onSave, onDelete }: CapsuleModalProps) {
 	const isEditing = !!capsule;
 
-	const [formData, setFormData] = useState<Partial<Capsule>>({
+	const [formData, setFormData] = useState<any>({
 		name: '',
 		producer: '',
 		year: undefined,
@@ -66,7 +66,7 @@ export function CapsuleModal({ open, onOpenChange, capsule, onSave, onDelete }: 
 
 	useEffect(() => {
 		if (capsule) {
-			setFormData(capsule);
+			setFormData(capsule as any);
 		} else {
 			setFormData({
 				name: '',
@@ -90,7 +90,7 @@ export function CapsuleModal({ open, onOpenChange, capsule, onSave, onDelete }: 
 		e.preventDefault();
 
 		const now = new Date().toISOString();
-		const newCapsule: Capsule = {
+		const newCapsule: any = {
 			id: capsule?.id || `capsule-${Date.now()}`,
 			name: formData.name || 'Sans nom',
 			producer: formData.producer || 'Inconnu',
@@ -106,7 +106,6 @@ export function CapsuleModal({ open, onOpenChange, capsule, onSave, onDelete }: 
 			tags: formData.tags || [],
 			isFavorite: formData.isFavorite || false,
 			acquired: formData.acquired || now.split('T')[0],
-			createdAt: capsule?.createdAt || now,
 			updatedAt: now,
 		};
 
@@ -261,7 +260,7 @@ export function CapsuleModal({ open, onOpenChange, capsule, onSave, onDelete }: 
 								<FieldLabel htmlFor="pattern">Motif</FieldLabel>
 								<Select
 									value={formData.pattern || ''}
-									onValueChange={(value: string) => setFormData({ ...formData, pattern: value as Capsule['pattern'] })}
+									onValueChange={(value: string) => setFormData({ ...formData, pattern: value })}
 								>
 									<SelectTrigger>
 										<SelectValue />
@@ -304,7 +303,7 @@ export function CapsuleModal({ open, onOpenChange, capsule, onSave, onDelete }: 
 								<FieldLabel htmlFor="rarity">Rarete</FieldLabel>
 								<Select
 									value={formData.rarity}
-									onValueChange={(value: Capsule['rarity']) => setFormData({ ...formData, rarity: value })}
+									onValueChange={(value: string) => setFormData({ ...formData, rarity: value })}
 								>
 									<SelectTrigger>
 										<SelectValue />
@@ -323,7 +322,7 @@ export function CapsuleModal({ open, onOpenChange, capsule, onSave, onDelete }: 
 								<FieldLabel htmlFor="condition">Etat</FieldLabel>
 								<Select
 									value={formData.condition}
-									onValueChange={(value: Capsule['condition']) => setFormData({ ...formData, condition: value })}
+									onValueChange={(value: string) => setFormData({ ...formData, condition: value })}
 								>
 									<SelectTrigger>
 										<SelectValue />

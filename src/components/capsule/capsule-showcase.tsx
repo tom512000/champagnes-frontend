@@ -1,16 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Heart, Star, Sparkles, Pause, Play } from 'lucide-react';
-import { Capsule, RARITY_CONFIG } from '../../utils/types';
+import { APICapsule, RARITY_CONFIG } from '../../utils/types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
 interface CapsuleShowcaseProps {
-	capsules: Capsule[];
-	onView: (capsule: Capsule) => void;
+	capsules: APICapsule[];
+	onView: (capsule: APICapsule) => void;
 }
 
-function CapsuleDisplay({ capsule, isActive }: { capsule: Capsule; isActive: boolean }) {
-	const rarityConfig = RARITY_CONFIG[capsule.rarity];
+function CapsuleDisplay({ capsule: _capsule, isActive }: { capsule: APICapsule; isActive: boolean }) {
+	const capsule = _capsule as any;
+	const rarityConfig = RARITY_CONFIG[capsule.rarity || 'common'];
 
 	const getPattern = () => {
 		switch (capsule.pattern) {

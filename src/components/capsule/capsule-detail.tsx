@@ -1,5 +1,5 @@
 import { Star, Heart, Edit2, Calendar, Tag, Info, Euro } from 'lucide-react';
-import { Capsule, RARITY_CONFIG, CONDITION_CONFIG } from '../../utils/types';
+import { APICapsule, RARITY_CONFIG, CONDITION_CONFIG } from '../../utils/types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {
@@ -10,18 +10,20 @@ import {
 } from '../ui/sheet';
 
 interface CapsuleDetailProps {
-	capsule: Capsule | null;
+	capsule: APICapsule | null;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onEdit: (capsule: Capsule) => void;
-	onToggleFavorite: (id: string) => void;
+	onEdit: (capsule: APICapsule) => void;
+	onToggleFavorite: (id: number) => void;
 }
 
-export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFavorite }: CapsuleDetailProps) {
+export function CapsuleDetail({ capsule: _capsule, open, onOpenChange, onEdit, onToggleFavorite }: CapsuleDetailProps) {
+	const capsule = _capsule as any;
+
 	if (!capsule) return null;
 
-	const rarityConfig = RARITY_CONFIG[capsule.rarity];
-	const conditionConfig = CONDITION_CONFIG[capsule.condition];
+	const rarityConfig = RARITY_CONFIG[capsule.rarity || 'common'];
+	const conditionConfig = CONDITION_CONFIG[capsule.condition || 'excellent'];
 
 	const getPattern = () => {
 		switch (capsule.pattern) {

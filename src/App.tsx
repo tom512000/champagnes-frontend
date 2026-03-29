@@ -8,7 +8,7 @@ import { CapsuleModal } from './components/capsule/capsule-modal';
 import { CapsuleDetail } from './components/capsule/capsule-detail';
 import { StatsDashboard } from './components/stats/stats-dashboard';
 import { CapsuleShowcase } from './components/capsule/capsule-showcase';
-import { Capsule, FilterState, ViewMode, SortOption, CapsuleQueryParams } from './utils/types';
+import { APICapsule, FilterState, ViewMode, SortOption, CapsuleQueryParams } from './utils/types';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from './components/ui/empty';
 import { Button } from './components/ui/button';
 import { Wine } from 'lucide-react';
@@ -29,7 +29,7 @@ export default function App() {
 
     // Get capsules from store
     const capsuleState = useSelector(capsuleSelector);
-    const capsules: Capsule[] = capsuleState.capsules || [];
+    const capsules: APICapsule[] = capsuleState.capsules || [];
     const totalItems = capsuleState.totalItems || 0;
     const currentPage = capsuleState.currentPage || 1;
     const lastPage = capsuleState.lastPage || 1;
@@ -55,8 +55,8 @@ export default function App() {
 
     // Modal states
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [editingCapsule, setEditingCapsule] = useState<Capsule | null>(null);
-    const [viewingCapsule, setViewingCapsule] = useState<Capsule | null>(null);
+    const [editingCapsule, setEditingCapsule] = useState<APICapsule | null>(null);
+    const [viewingCapsule, setViewingCapsule] = useState<APICapsule | null>(null);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
 
     // Initial load
@@ -115,12 +115,12 @@ export default function App() {
         setIsModalOpen(true);
     };
 
-    const handleEditCapsule = (capsule: Capsule) => {
+    const handleEditCapsule = (capsule: APICapsule) => {
         setEditingCapsule(capsule);
         setIsModalOpen(true);
     };
 
-    const handleViewCapsule = (capsule: Capsule) => {
+    const handleViewCapsule = (capsule: APICapsule) => {
         setViewingCapsule(capsule);
         setIsDetailOpen(true);
     };

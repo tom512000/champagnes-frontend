@@ -1,5 +1,5 @@
 import { Wine, Star, TrendingUp, Heart, Award, Calendar } from 'lucide-react';
-import { Capsule, RARITY_CONFIG } from '../../utils/types';
+import { APICapsule, RARITY_CONFIG } from '../../utils/types';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Progress } from '../ui/progress';
 import {
@@ -15,7 +15,7 @@ import {
 } from 'recharts';
 
 interface StatsDashboardProps {
-	capsules: Capsule[];
+	capsules: APICapsule[];
 }
 
 export function StatsDashboard({ capsules }: StatsDashboardProps) {

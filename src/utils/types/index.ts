@@ -51,6 +51,92 @@ export const CONDITION_CONFIG = {
     'poor': { label: 'Mauvais', color: 'text-red-600' },
 } as const;
 
+// API Domain Types
+export interface Couleur {
+    '@id': string;
+    '@type': string;
+    id: number;
+    nom: string;
+}
+
+export interface Producteur {
+    '@id': string;
+    '@type': string;
+    id: number;
+    nom: string;
+}
+
+export interface Lieu {
+    '@id': string;
+    '@type': string;
+    id: number;
+    nom: string;
+    pays: string;
+}
+
+export interface Matiere {
+    '@id': string;
+    '@type': string;
+    id: number;
+    nom: string;
+}
+
+export interface Taille {
+    '@id': string;
+    '@type': string;
+    id: number;
+    libelle: string;
+    diametreMm: number;
+}
+
+export interface Etat {
+    '@id': string;
+    '@type': string;
+    id: number;
+    libelle: string;
+    note: number;
+    description: string;
+}
+
+export interface CapsuleItem {
+    '@id': string;
+    '@type': string;
+    id: number;
+    etat: Etat;
+    prixEstime: string;
+}
+
+export interface Decoration {
+    '@id': string;
+    '@type': string;
+    id: number;
+    nom: string;
+}
+
+export interface Inscription {
+    '@id': string;
+    '@type': string;
+    id: number;
+    nom: string;
+}
+
+export interface APICapsule {
+    '@id': string;
+    '@type': string;
+    id: number;
+    producteur: Producteur;
+    couleurs: Couleur[];
+    image: string;
+    lieu: Lieu;
+    matiere: Matiere;
+    taille: Taille;
+    capsuleItems: CapsuleItem[];
+    decorations: Decoration[];
+    inscriptions: Inscription[];
+    muselet: boolean;
+    isFavorite: boolean;
+}
+
 // API Response Types
 export interface PartialCollectionView {
     '@id': string;
