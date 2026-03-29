@@ -1,0 +1,52 @@
+export interface Capsule {
+    id: string;
+    name: string;
+    producer: string;
+    year?: number;
+    color: string;
+    secondaryColor?: string;
+    pattern?: 'solid' | 'striped' | 'dotted' | 'checkered' | 'gradient';
+    rarity: 'common' | 'uncommon' | 'rare' | 'very-rare' | 'legendary';
+    rating: number;
+    notes?: string;
+    imageUrl?: string;
+    acquired?: string;
+    estimatedValue?: number;
+    condition: 'mint' | 'excellent' | 'good' | 'fair' | 'poor';
+    tags: string[];
+    isFavorite: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export type ViewMode = 'grid' | 'list' | 'showcase';
+export type SortOption = 'name' | 'producer' | 'year' | 'rating' | 'rarity' | 'acquired';
+export type SortDirection = 'asc' | 'desc';
+
+export interface FilterState {
+    search: string;
+    producers: string[];
+    rarities: Capsule['rarity'][];
+    minRating: number;
+    colors: string[];
+    yearRange: [number, number];
+    tags: string[];
+    conditions: Capsule['condition'][];
+    favoritesOnly: boolean;
+}
+
+export const RARITY_CONFIG = {
+    'common': { label: 'Commune', color: 'bg-zinc-200 text-zinc-700', emoji: '' },
+    'uncommon': { label: 'Peu Commune', color: 'bg-emerald-100 text-emerald-700', emoji: '' },
+    'rare': { label: 'Rare', color: 'bg-sky-100 text-sky-700', emoji: '' },
+    'very-rare': { label: 'Tres Rare', color: 'bg-amber-100 text-amber-700', emoji: '' },
+    'legendary': { label: 'Legendaire', color: 'bg-gradient-to-r from-amber-200 to-yellow-300 text-amber-900', emoji: '' },
+} as const;
+
+export const CONDITION_CONFIG = {
+    'mint': { label: 'Parfait', color: 'text-emerald-600' },
+    'excellent': { label: 'Excellent', color: 'text-green-600' },
+    'good': { label: 'Bon', color: 'text-sky-600' },
+    'fair': { label: 'Correct', color: 'text-amber-600' },
+    'poor': { label: 'Mauvais', color: 'text-red-600' },
+} as const;

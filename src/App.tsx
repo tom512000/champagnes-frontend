@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Header } from './components/ui/header';
 import { CapsuleCard } from './components/capsule/capsule-card';
 import { CapsuleFilters } from './components/capsule/capsule-filters';
@@ -11,9 +12,13 @@ import { SAMPLE_CAPSULES } from './utils/capsule-store';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from './components/ui/empty';
 import { Button } from './components/ui/button';
 import { Wine } from 'lucide-react';
+import { Dispatch } from '@reduxjs/toolkit';
+import { getTailles, tailleSelector } from './store/slices/taille-slice';
 import './App.css';
 
 export default function App() {
+    const dispatch = useDispatch<Dispatch>();
+    const { tailles } = useSelector(tailleSelector);
     const [capsules, setCapsules] = useState<Capsule[]>(SAMPLE_CAPSULES);
     const [activeTab, setActiveTab] = useState('collection');
     const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -35,6 +40,10 @@ export default function App() {
     const [editingCapsule, setEditingCapsule] = useState<Capsule | null>(null);
     const [viewingCapsule, setViewingCapsule] = useState<Capsule | null>(null);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
+
+    useEffect(() => {
+        dispatch(getTailles());
+    }, []);
 
     // Get unique producers for filter
     const producers = useMemo(() => {
