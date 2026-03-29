@@ -51,7 +51,7 @@ export function CapsuleFilters({
         filters.rarities.length > 0,
         filters.minRating > 0,
         filters.conditions.length > 0,
-        filters.favoritesOnly,
+        filters.isFavorite,
     ].filter(Boolean).length;
 
     const clearFilters = () => {
@@ -64,7 +64,7 @@ export function CapsuleFilters({
             yearRange: [1900, new Date().getFullYear()],
             tags: [],
             conditions: [],
-            favoritesOnly: false,
+            isFavorite: false,
         });
     };
 
@@ -95,12 +95,12 @@ export function CapsuleFilters({
                 <div className="flex items-center gap-2">
                     {/* Favorites toggle */}
                     <Button
-                        variant={filters.favoritesOnly ? 'default' : 'outline'}
+                        variant={filters.isFavorite ? 'default' : 'outline'}
                         size="icon"
-                        onClick={() => onFiltersChange({ ...filters, favoritesOnly: !filters.favoritesOnly })}
+                        onClick={() => onFiltersChange({ ...filters, isFavorite: !filters.isFavorite })}
                         className="shrink-0"
                     >
-                        <Heart className={`h-4 w-4 ${filters.favoritesOnly ? 'fill-current' : ''}`} />
+                        <Heart className={`h-4 w-4 ${filters.isFavorite ? 'fill-current' : ''}`} />
                     </Button>
 
                     {/* Sort */}
@@ -163,9 +163,9 @@ export function CapsuleFilters({
                                     </Label>
                                     <Switch
                                         id="favorites"
-                                        checked={filters.favoritesOnly}
+                                        checked={filters.isFavorite}
                                         onCheckedChange={(checked: boolean) =>
-                                            onFiltersChange({ ...filters, favoritesOnly: checked })
+                                            onFiltersChange({ ...filters, isFavorite: checked })
                                         }
                                     />
                                 </div>
@@ -281,10 +281,10 @@ export function CapsuleFilters({
                 </span>
 
                 {/* Active filter badges */}
-                {filters.favoritesOnly && (
+                {filters.isFavorite && (
                     <Badge variant="secondary" className="gap-1">
                         Favoris
-                        <button onClick={() => onFiltersChange({ ...filters, favoritesOnly: false })}>
+                        <button onClick={() => onFiltersChange({ ...filters, isFavorite: false })}>
                             <X className="h-3 w-3" />
                         </button>
                     </Badge>

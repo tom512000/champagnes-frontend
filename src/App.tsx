@@ -50,7 +50,7 @@ export default function App() {
         yearRange: [1900, new Date().getFullYear()],
         tags: [],
         conditions: [],
-        favoritesOnly: false,
+        isFavorite: false,
     });
 
     // Modal states
@@ -86,7 +86,7 @@ export default function App() {
             rarities: newFilters.rarities.length > 0 ? newFilters.rarities : undefined,
             minRating: newFilters.minRating > 0 ? newFilters.minRating : undefined,
             conditions: newFilters.conditions.length > 0 ? newFilters.conditions : undefined,
-            favoritesOnly: newFilters.favoritesOnly,
+            isFavorite: newFilters.isFavorite,
         };
 
         dispatch(getCapsules(queryParams) as any);
@@ -100,7 +100,7 @@ export default function App() {
             rarities: filters.rarities.length > 0 ? filters.rarities : undefined,
             minRating: filters.minRating > 0 ? filters.minRating : undefined,
             conditions: filters.conditions.length > 0 ? filters.conditions : undefined,
-            favoritesOnly: filters.favoritesOnly,
+            isFavorite: filters.isFavorite,
         };
 
         dispatch(getCapsules(queryParams) as any);
@@ -209,7 +209,7 @@ export default function App() {
                                                         yearRange: [1900, new Date().getFullYear()],
                                                         tags: [],
                                                         conditions: [],
-                                                        favoritesOnly: false,
+                                                        isFavorite: false,
                                                     });
                                                     dispatch(getCapsules({ page: 1 } as any));
                                                 }

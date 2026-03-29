@@ -73,8 +73,8 @@ export const getCapsules: any = createAsyncThunk(
                 });
             }
 
-            if (params.favoritesOnly) {
-                queryParams.append('favoritesOnly', 'true');
+            if (params.isFavorite) {
+                queryParams.append('isFavorite', 'true');
             }
 
             const url = `/capsules${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
@@ -169,11 +169,11 @@ export const capsuleSlice = createSlice({
                 // Extract page information from view
                 if (payload.view) {
                     const currentUrl = payload.view['@id'];
-                    const pageMatch = currentUrl.match(/page=(\d+)/);
+                    const pageMatch = currentUrl?.match(/page=(\d+)/);
                     state.currentPage = pageMatch ? parseInt(pageMatch[1]) : 1;
 
                     const lastUrl = payload.view.last;
-                    const lastPageMatch = lastUrl.match(/page=(\d+)/);
+                    const lastPageMatch = lastUrl?.match(/page=(\d+)/);
                     state.lastPage = lastPageMatch ? parseInt(lastPageMatch[1]) : 1;
 
                     state.hasNextPage = !!payload.view.next;

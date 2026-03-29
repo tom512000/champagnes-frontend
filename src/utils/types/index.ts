@@ -32,7 +32,7 @@ export interface FilterState {
     yearRange: [number, number];
     tags: string[];
     conditions: Capsule['condition'][];
-    favoritesOnly: boolean;
+    isFavorite: boolean;
 }
 
 export const RARITY_CONFIG = {
@@ -171,5 +171,5 @@ export interface CapsuleQueryParams {
     rarities?: Capsule['rarity'][];
     minRating?: number;
     conditions?: Capsule['condition'][];
-    favoritesOnly?: boolean;
+    isFavorite?: boolean;
 }
