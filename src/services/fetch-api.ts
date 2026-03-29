@@ -45,10 +45,12 @@ export default async function fetchApi(
         }
     }
 
+    const contentType = (method === 'PATCH' || method === 'PUT') ? 'application/merge-patch+json' : 'application/json';
+
     const res = await fetch(`${backendUrl}${endpoint}`, {
         method,
         headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': contentType,
             Accept: 'application/ld+json',
             ...headers,
         },
@@ -187,11 +189,13 @@ export async function fetchApiDownload(
         }
     }
 
+    const contentType = (method === 'PATCH' || method === 'PUT') ? 'application/merge-patch+json' : 'application/json';
+
     const res = await fetch(`${backendUrl}${endpoint}`, {
         method,
         cache: 'no-store',
         headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': contentType,
             Accept: 'application/ld+json',
             ...headers,
         },

@@ -20,7 +20,7 @@ import { getCouleurs } from './store/slices/couleur-slice';
 import { getDecorations } from './store/slices/decoration-slice';
 import { getInscriptions } from './store/slices/inscription-slice';
 import { getCapsuleItems } from './store/slices/capsule-item-slice';
-import { getCapsules, capsuleSelector } from './store/slices/capsule-slice';
+import { getCapsules, capsuleSelector, updateCapsule } from './store/slices/capsule-slice';
 import './App.css';
 
 export default function App() {
@@ -136,9 +136,21 @@ export default function App() {
         handlePageChange(currentPage);
     };
 
-    const handleToggleFavorite = () => {
-        // The favorite toggle would need to be synced with the API
-        // For now, just refresh the page to get the latest data
+    const handleToggleFavorite = async () => {
+        const formData: any = {
+            isFavorite: !viewingCapsule?.isFavorite,
+        };
+        if (!viewingCapsule?.id) return;
+        await dispatch(updateCapsule({
+            key: viewingCapsule.id,
+            formData
+        }));
+        if (viewingCapsule) {
+            setViewingCapsule({
+                ...viewingCapsule,
+                isFavorite: !viewingCapsule.isFavorite
+            });
+        }
         handlePageChange(currentPage);
     };
 

@@ -1,4 +1,16 @@
-import { Star, Heart, Edit2, Tag, Info, Ruler, Paintbrush, WholeWord, SprayCan } from 'lucide-react';
+import {
+	Star,
+	Heart,
+	Edit2,
+	Tag,
+	Info,
+	Ruler,
+	Paintbrush,
+	WholeWord,
+	SprayCan,
+	ListOrdered,
+	InspectionPanel,
+} from 'lucide-react';
 import { APICapsule } from '../../utils/types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -23,7 +35,7 @@ export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFav
 
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+			<SheetContent showClose={false} className="w-full overflow-y-auto sm:max-w-lg">
 				<SheetHeader className="text-left">
 					<div className="flex items-start justify-between">
 						<div>
@@ -87,7 +99,7 @@ export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFav
 
 						<div className="rounded-xl bg-muted p-4">
 							<div className="flex items-center gap-2 text-muted-foreground">
-								<Info className="h-4 w-4" />
+								<InspectionPanel className="h-4 w-4" />
 								<span className="text-sm font-lexend">Avec muselet ?</span>
 							</div>
 							<p className="mt-1 text-lg font-semibold text-foreground font-poppins">
@@ -97,7 +109,7 @@ export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFav
 
 						<div className="rounded-xl bg-muted p-4">
 							<div className="flex items-center gap-2 text-muted-foreground">
-								<Info className="h-4 w-4" />
+								<ListOrdered className="h-4 w-4" />
 								<span className="text-sm font-lexend">Quantité</span>
 							</div>
 							<p className="mt-1 text-lg font-semibold text-foreground font-poppins">
@@ -153,7 +165,7 @@ export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFav
 						<div className="rounded-xl bg-muted p-4">
 							<div className="flex items-center gap-2 text-muted-foreground">
 								<SprayCan className="h-4 w-4" />
-								<span className="text-sm font-lexend">Decorations ({capsule.decorations.length})</span>
+								<span className="text-sm font-lexend">Décorations ({capsule.decorations.length})</span>
 							</div>
 							<div className="mt-2 flex flex-wrap gap-2 text-sm text-foreground font-medium font-poppins">
 								{capsule.decorations.map((decoration) => (
