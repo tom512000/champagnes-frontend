@@ -1,4 +1,4 @@
-import { Wine, Star, TrendingUp, Heart, Award, Calendar } from 'lucide-react';
+import { Wine, Star, TrendingUp, Heart, Award, InspectionPanel } from 'lucide-react';
 import { APICapsule } from '../../utils/types';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Progress } from '../ui/progress';
@@ -35,7 +35,6 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 
 	const favoritesCount = capsules.filter((capsule) => capsule.isFavorite).length;
 	const museletCount = capsules.filter((capsule) => capsule.muselet).length;
-	const multiColorCount = capsules.filter((capsule) => capsule.couleurs.length > 1).length;
 
 	// Producer distribution
 	const producerCounts = capsules.reduce((acc, capsule) => {
@@ -77,11 +76,18 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 
 	const stats = [
 		{
-			title: 'Total Capsules',
+			title: 'Capsules',
 			value: totalCapsules,
 			icon: Wine,
 			color: 'text-primary',
 			bgColor: 'bg-primary/10',
+		},
+		{
+			title: 'Total capsules',
+			value: totalItems,
+			icon: Award,
+			color: 'text-sky-600',
+			bgColor: 'bg-sky-100',
 		},
 		{
 			title: 'Valeur Estimee',
@@ -107,16 +113,9 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 		{
 			title: 'Avec Muselet',
 			value: museletCount,
-			icon: Award,
+			icon: InspectionPanel,
 			color: 'text-primary',
 			bgColor: 'bg-primary/10',
-		},
-		{
-			title: 'Multi-couleurs',
-			value: multiColorCount,
-			icon: Calendar,
-			color: 'text-sky-600',
-			bgColor: 'bg-sky-100',
 		},
 	];
 
