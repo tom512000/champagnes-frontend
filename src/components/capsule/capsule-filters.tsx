@@ -314,7 +314,7 @@ export function CapsuleFilters({
                 ))}
                 {filters.rarities.map((rarity: string) => (
                     <Badge key={rarity} variant="secondary" className="gap-1">
-                        {RARITY_CONFIG[rarity].label}
+                        {RARITY_CONFIG[rarity as keyof typeof RARITY_CONFIG].label}
                         <button
                             onClick={() =>
                                 onFiltersChange({

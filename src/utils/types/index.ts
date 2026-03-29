@@ -50,3 +50,40 @@ export const CONDITION_CONFIG = {
     'fair': { label: 'Correct', color: 'text-amber-600' },
     'poor': { label: 'Mauvais', color: 'text-red-600' },
 } as const;
+
+// API Response Types
+export interface PartialCollectionView {
+    '@id': string;
+    '@type': string;
+    first: string;
+    last: string;
+    next?: string;
+    previous?: string;
+}
+
+export interface CapsuleResponse {
+    '@context': string;
+    '@id': string;
+    '@type': string;
+    totalItems: number;
+    member: Capsule[];
+    view: PartialCollectionView;
+}
+
+export interface PaginationState {
+    page: number;
+    totalItems: number;
+    lastPage: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+}
+
+export interface CapsuleQueryParams {
+    page?: number;
+    search?: string;
+    producers?: string[];
+    rarities?: Capsule['rarity'][];
+    minRating?: number;
+    conditions?: Capsule['condition'][];
+    favoritesOnly?: boolean;
+}

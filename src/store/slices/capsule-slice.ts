@@ -1,10 +1,16 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import fetchApi from '../../services/fetch-api';
 import HttpCodes from '../../services/http-codes';
+import { CapsuleQueryParams } from '../../utils/types';
 
 const initialState = {
     capsule: null,
     capsules: [],
+    totalItems: 0,
+    currentPage: 1,
+    lastPage: 1,
+    hasNextPage: false,
+    hasPreviousPage: false,
     isFetching: false,
     isError: false,
     errorMessage: '',
@@ -32,18 +38,59 @@ const getCapsule: any = createAsyncThunk(
 
 export const getCapsules: any = createAsyncThunk(
     'capsule/getCapsules',
-    async (thunkAPI: any) => {
+    async (params: CapsuleQueryParams = { page: 1 }, thunkAPI) => {
         try {
-            const data: any = await fetchApi('/capsules', 'GET');
+            // Build query string
+            const queryParams = new URLSearchParams();
+
+            if (params.page) {
+                queryParams.append('page', params.page.toString());
+            }
+
+            if (params.search) {
+                queryParams.append('search', params.search);
+            }
+
+            if (params.producers && params.producers.length > 0) {
+                params.producers.forEach(producer => {
+                    queryParams.append('producer[]', producer);
+                });
+            }
+
+            if (params.rarities && params.rarities.length > 0) {
+                params.rarities.forEach(rarity => {
+                    queryParams.append('rarity[]', rarity);
+                });
+            }
+
+            if (params.minRating && params.minRating > 0) {
+                queryParams.append('minRating', params.minRating.toString());
+            }
+
+            if (params.conditions && params.conditions.length > 0) {
+                params.conditions.forEach(condition => {
+                    queryParams.append('condition[]', condition);
+                });
+            }
+
+            if (params.favoritesOnly) {
+                queryParams.append('favoritesOnly', 'true');
+            }
+
+            const url = `/capsules${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+            const data: any = await fetchApi(url, 'GET');
+
             if (data.status === HttpCodes.get) {
                 return data.json;
             }
+
             if (data.status === HttpCodes.notFound) {
-                return thunkAPI.rejectWithValue('Valeur non trouvée');
+                return thunkAPI.rejectWithValue('Aucune capsule trouvée');
             }
+
             return thunkAPI.rejectWithValue(data.json.message);
         } catch (e: any) {
-            return thunkAPI.rejectWithValue(e.response.data.message);
+            return thunkAPI.rejectWithValue(e.message || 'Une erreur est survenue');
         }
     },
 );
@@ -116,7 +163,22 @@ export const capsuleSlice = createSlice({
             })
             .addCase(getCapsules.fulfilled, (state, { payload }) => {
                 state.isFetching = false;
-                state.capsules = payload;
+                state.capsules = payload.member || [];
+                state.totalItems = payload.totalItems || 0;
+
+                // Extract page information from view
+                if (payload.view) {
+                    const currentUrl = payload.view['@id'];
+                    const pageMatch = currentUrl.match(/page=(\d+)/);
+                    state.currentPage = pageMatch ? parseInt(pageMatch[1]) : 1;
+
+                    const lastUrl = payload.view.last;
+                    const lastPageMatch = lastUrl.match(/page=(\d+)/);
+                    state.lastPage = lastPageMatch ? parseInt(lastPageMatch[1]) : 1;
+
+                    state.hasNextPage = !!payload.view.next;
+                    state.hasPreviousPage = !!payload.view.previous;
+                }
             })
             .addCase(getCapsules.pending, (state) => {
                 setDefaultPendingState(state);

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dispatch } from 'redux';
 import { Header } from './components/ui/header';
@@ -8,34 +8,36 @@ import { CapsuleModal } from './components/capsule/capsule-modal';
 import { CapsuleDetail } from './components/capsule/capsule-detail';
 import { StatsDashboard } from './components/stats/stats-dashboard';
 import { CapsuleShowcase } from './components/capsule/capsule-showcase';
-import { Capsule, FilterState, ViewMode, SortOption } from './utils/types';
-import { SAMPLE_CAPSULES } from './utils/capsule-store';
+import { Capsule, FilterState, ViewMode, SortOption, CapsuleQueryParams } from './utils/types';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from './components/ui/empty';
 import { Button } from './components/ui/button';
 import { Wine } from 'lucide-react';
 import { getProducteurs, producteurSelector } from './store/slices/producteur-slice';
-import { getTailles, tailleSelector } from './store/slices/taille-slice';
-import { getEtats, etatSelector } from './store/slices/etat-slice';
-import { getMatieres, matiereSelector } from './store/slices/matiere-slice';
-import { getCouleurs, couleurSelector } from './store/slices/couleur-slice';
-import { getDecorations, decorationSelector } from './store/slices/decoration-slice';
-import { getInscriptions, inscriptionSelector } from './store/slices/inscription-slice';
-import { getCapsuleItems, capsuleItemSelector } from './store/slices/capsule-item-slice';
+import { getTailles } from './store/slices/taille-slice';
+import { getEtats } from './store/slices/etat-slice';
+import { getMatieres } from './store/slices/matiere-slice';
+import { getCouleurs } from './store/slices/couleur-slice';
+import { getDecorations } from './store/slices/decoration-slice';
+import { getInscriptions } from './store/slices/inscription-slice';
+import { getCapsuleItems } from './store/slices/capsule-item-slice';
 import { getCapsules, capsuleSelector } from './store/slices/capsule-slice';
 import './App.css';
 
 export default function App() {
     const dispatch = useDispatch<Dispatch>();
-    const { tailles } = useSelector(tailleSelector);
     const { producteurs } = useSelector(producteurSelector);
-    const { etats } = useSelector(etatSelector);
-    const { matieres } = useSelector(matiereSelector);
-    const { couleurs } = useSelector(couleurSelector);
-    const { decorations } = useSelector(decorationSelector);
-    const { inscriptions } = useSelector(inscriptionSelector);
-    const { capsuleItems } = useSelector(capsuleItemSelector);
-    const { capsules: capsulesList } = useSelector(capsuleSelector);
-    const [capsules, setCapsules] = useState<Capsule[]>(SAMPLE_CAPSULES);
+
+    // Get capsules from store
+    const capsuleState = useSelector(capsuleSelector);
+    const capsules: Capsule[] = capsuleState.capsules || [];
+    const totalItems = capsuleState.totalItems || 0;
+    const currentPage = capsuleState.currentPage || 1;
+    const lastPage = capsuleState.lastPage || 1;
+    const hasNextPage = capsuleState.hasNextPage || false;
+    const hasPreviousPage = capsuleState.hasPreviousPage || false;
+    const isFetching = capsuleState.isFetching || false;
+
+    // UI States
     const [activeTab, setActiveTab] = useState('collection');
     const [viewMode, setViewMode] = useState<ViewMode>('grid');
     const [sortBy, setSortBy] = useState<SortOption>('name');
@@ -57,6 +59,7 @@ export default function App() {
     const [viewingCapsule, setViewingCapsule] = useState<Capsule | null>(null);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
 
+    // Initial load
     useEffect(() => {
         dispatch(getTailles());
         dispatch(getProducteurs());
@@ -66,79 +69,45 @@ export default function App() {
         dispatch(getDecorations());
         dispatch(getInscriptions());
         dispatch(getCapsuleItems());
-        dispatch(getCapsules());
-    }, []);
+
+        // Load first page of capsules
+        dispatch(getCapsules({ page: 1 } as any));
+    }, [dispatch]);
+
+    // Fetch capsules when filters or page changes
+    const handleFiltersChange = (newFilters: FilterState) => {
+        setFilters(newFilters);
+
+        // Reset to page 1 when filters change
+        const queryParams: CapsuleQueryParams = {
+            page: 1,
+            search: newFilters.search,
+            producers: newFilters.producers.length > 0 ? newFilters.producers : undefined,
+            rarities: newFilters.rarities.length > 0 ? newFilters.rarities : undefined,
+            minRating: newFilters.minRating > 0 ? newFilters.minRating : undefined,
+            conditions: newFilters.conditions.length > 0 ? newFilters.conditions : undefined,
+            favoritesOnly: newFilters.favoritesOnly,
+        };
+
+        dispatch(getCapsules(queryParams) as any);
+    };
+
+    const handlePageChange = (page: number) => {
+        const queryParams: CapsuleQueryParams = {
+            page,
+            search: filters.search,
+            producers: filters.producers.length > 0 ? filters.producers : undefined,
+            rarities: filters.rarities.length > 0 ? filters.rarities : undefined,
+            minRating: filters.minRating > 0 ? filters.minRating : undefined,
+            conditions: filters.conditions.length > 0 ? filters.conditions : undefined,
+            favoritesOnly: filters.favoritesOnly,
+        };
+
+        dispatch(getCapsules(queryParams) as any);
+    };
 
     // Get unique producers for filter
-    const producers = useMemo(() => {
-        return [...new Set(capsules.map((c) => c.producer))].sort();
-    }, [capsules]);
-
-    // Filter and sort capsules
-    const filteredCapsules = useMemo(() => {
-        let result = [...capsules];
-
-        // Search
-        if (filters.search) {
-            const search = filters.search.toLowerCase();
-            result = result.filter(
-                (c) =>
-                    c.name.toLowerCase().includes(search) ||
-                    c.producer.toLowerCase().includes(search) ||
-                    c.notes?.toLowerCase().includes(search) ||
-                    c.tags.some((t: string) => t.toLowerCase().includes(search))
-            );
-        }
-
-        // Favorites
-        if (filters.favoritesOnly) {
-            result = result.filter((c) => c.isFavorite);
-        }
-
-        // Producers
-        if (filters.producers.length > 0) {
-            result = result.filter((c) => filters.producers.includes(c.producer));
-        }
-
-        // Rarities
-        if (filters.rarities.length > 0) {
-            result = result.filter((c) => filters.rarities.includes(c.rarity));
-        }
-
-        // Minimum rating
-        if (filters.minRating > 0) {
-            result = result.filter((c) => c.rating >= filters.minRating);
-        }
-
-        // Conditions
-        if (filters.conditions.length > 0) {
-            result = result.filter((c) => filters.conditions.includes(c.condition));
-        }
-
-        // Sort
-        result.sort((a, b) => {
-            switch (sortBy) {
-                case 'name':
-                    return a.name.localeCompare(b.name);
-                case 'producer':
-                    return a.producer.localeCompare(b.producer);
-                case 'year':
-                    return (b.year || 0) - (a.year || 0);
-                case 'rating':
-                    return b.rating - a.rating;
-                case 'rarity': {
-                    const rarityOrder = { legendary: 0, 'very-rare': 1, rare: 2, uncommon: 3, common: 4 };
-                    return rarityOrder[a.rarity] - rarityOrder[b.rarity];
-                }
-                case 'acquired':
-                    return new Date(b.acquired || 0).getTime() - new Date(a.acquired || 0).getTime();
-                default:
-                    return 0;
-            }
-        });
-
-        return result;
-    }, [capsules, filters, sortBy]);
+    const producers = producteurs?.member?.map((p: any) => p.name).sort() || [];
 
     // Handlers
     const handleAddCapsule = () => {
@@ -156,22 +125,21 @@ export default function App() {
         setIsDetailOpen(true);
     };
 
-    const handleSaveCapsule = (capsule: Capsule) => {
-        if (editingCapsule) {
-            setCapsules((prev) => prev.map((c) => (c.id === capsule.id ? capsule : c)));
-        } else {
-            setCapsules((prev) => [capsule, ...prev]);
-        }
+    const handleSaveCapsule = () => {
+        // After save, refresh the current page
+        handlePageChange(currentPage);
+        setIsModalOpen(false);
     };
 
-    const handleDeleteCapsule = (id: string) => {
-        setCapsules((prev) => prev.filter((c) => c.id !== id));
+    const handleDeleteCapsule = () => {
+        // After delete, refresh the current page
+        handlePageChange(currentPage);
     };
 
-    const handleToggleFavorite = (id: string) => {
-        setCapsules((prev) =>
-            prev.map((c) => (c.id === id ? { ...c, isFavorite: !c.isFavorite } : c))
-        );
+    const handleToggleFavorite = () => {
+        // The favorite toggle would need to be synced with the API
+        // For now, just refresh the page to get the latest data
+        handlePageChange(currentPage);
     };
 
     return (
@@ -187,17 +155,21 @@ export default function App() {
                     <div className="space-y-6">
                         <CapsuleFilters
                             filters={filters}
-                            onFiltersChange={setFilters}
+                            onFiltersChange={handleFiltersChange}
                             viewMode={viewMode}
                             onViewModeChange={setViewMode}
                             sortBy={sortBy}
-                            onSortChange={(sort: SortOption) => setSortBy(sort)}
-                            totalCount={capsules.length}
-                            filteredCount={filteredCapsules.length}
+                            onSortChange={(sort: string) => setSortBy(sort as SortOption)}
+                            totalCount={totalItems}
+                            filteredCount={capsules.length}
                             producers={producers}
                         />
 
-                        {filteredCapsules.length === 0 ? (
+                        {isFetching ? (
+                            <div className="flex items-center justify-center py-12">
+                                <div className="text-muted-foreground">Chargement...</div>
+                            </div>
+                        ) : capsules.length === 0 ? (
                             <Empty className="min-h-[40vh] border border-border">
                                 <EmptyHeader>
                                     <EmptyMedia variant="icon">
@@ -205,7 +177,7 @@ export default function App() {
                                     </EmptyMedia>
                                     <EmptyTitle>Aucune capsule trouvee</EmptyTitle>
                                     <EmptyDescription>
-                                        {capsules.length === 0
+                                        {totalItems === 0
                                             ? "Commencez votre collection en ajoutant votre premiere capsule"
                                             : "Essayez de modifier vos filtres pour voir plus de resultats"}
                                     </EmptyDescription>
@@ -213,9 +185,9 @@ export default function App() {
                                 <EmptyContent>
                                     <Button
                                         onClick={
-                                            capsules.length === 0
+                                            totalItems === 0
                                                 ? handleAddCapsule
-                                                : () =>
+                                                : () => {
                                                     setFilters({
                                                         search: '',
                                                         producers: [],
@@ -226,39 +198,87 @@ export default function App() {
                                                         tags: [],
                                                         conditions: [],
                                                         favoritesOnly: false,
-                                                    })
+                                                    });
+                                                    dispatch(getCapsules({ page: 1 } as any));
+                                                }
                                         }
                                     >
-                                        {capsules.length === 0 ? "Ajouter ma premiere capsule" : "Effacer les filtres"}
+                                        {totalItems === 0 ? "Ajouter ma premiere capsule" : "Effacer les filtres"}
                                     </Button>
                                 </EmptyContent>
                             </Empty>
                         ) : viewMode === 'grid' ? (
-                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                                {filteredCapsules.map((capsule) => (
-                                    <CapsuleCard
-                                        key={capsule.id}
-                                        capsule={capsule}
-                                        onEdit={handleEditCapsule}
-                                        onView={handleViewCapsule}
-                                        onToggleFavorite={handleToggleFavorite}
-                                        viewMode="grid"
-                                    />
-                                ))}
-                            </div>
+                            <>
+                                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                    {capsules.map((capsule) => (
+                                        <CapsuleCard
+                                            key={capsule.id}
+                                            capsule={capsule}
+                                            onEdit={handleEditCapsule}
+                                            onView={handleViewCapsule}
+                                            onToggleFavorite={handleToggleFavorite}
+                                            viewMode="grid"
+                                        />
+                                    ))}
+                                </div>
+                                {lastPage > 1 && (
+                                    <div className="flex items-center justify-center gap-2 pt-6">
+                                        <Button
+                                            variant="outline"
+                                            disabled={!hasPreviousPage}
+                                            onClick={() => handlePageChange(currentPage - 1)}
+                                        >
+                                            Precedent
+                                        </Button>
+                                        <span className="text-sm text-muted-foreground">
+                                            Page {currentPage} sur {lastPage}
+                                        </span>
+                                        <Button
+                                            variant="outline"
+                                            disabled={!hasNextPage}
+                                            onClick={() => handlePageChange(currentPage + 1)}
+                                        >
+                                            Suivant
+                                        </Button>
+                                    </div>
+                                )}
+                            </>
                         ) : (
-                            <div className="space-y-3">
-                                {filteredCapsules.map((capsule) => (
-                                    <CapsuleCard
-                                        key={capsule.id}
-                                        capsule={capsule}
-                                        onEdit={handleEditCapsule}
-                                        onView={handleViewCapsule}
-                                        onToggleFavorite={handleToggleFavorite}
-                                        viewMode="list"
-                                    />
-                                ))}
-                            </div>
+                            <>
+                                <div className="space-y-3">
+                                    {capsules.map((capsule) => (
+                                        <CapsuleCard
+                                            key={capsule.id}
+                                            capsule={capsule}
+                                            onEdit={handleEditCapsule}
+                                            onView={handleViewCapsule}
+                                            onToggleFavorite={handleToggleFavorite}
+                                            viewMode="list"
+                                        />
+                                    ))}
+                                </div>
+                                {lastPage > 1 && (
+                                    <div className="flex items-center justify-center gap-2 pt-6">
+                                        <Button
+                                            variant="outline"
+                                            disabled={!hasPreviousPage}
+                                            onClick={() => handlePageChange(currentPage - 1)}
+                                        >
+                                            Precedent
+                                        </Button>
+                                        <span className="text-sm text-muted-foreground">
+                                            Page {currentPage} sur {lastPage}
+                                        </span>
+                                        <Button
+                                            variant="outline"
+                                            disabled={!hasNextPage}
+                                            onClick={() => handlePageChange(currentPage + 1)}
+                                        >
+                                            Suivant
+                                        </Button>
+                                    </div>
+                                )}
+                            </>
                         )}
                     </div>
                 )}
