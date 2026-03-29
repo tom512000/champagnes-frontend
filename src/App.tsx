@@ -11,7 +11,7 @@ import { CapsuleShowcase } from './components/capsule/capsule-showcase';
 import { APICapsule, FilterState, ViewMode, SortOption, CapsuleQueryParams } from './utils/types';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from './components/ui/empty';
 import { Button } from './components/ui/button';
-import { Wine } from 'lucide-react';
+import { Wine, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { getProducteurs, producteurSelector } from './store/slices/producteur-slice';
 import { getTailles } from './store/slices/taille-slice';
 import { getEtats } from './store/slices/etat-slice';
@@ -154,6 +154,83 @@ export default function App() {
         handlePageChange(currentPage);
     };
 
+    const buildVisiblePages = (current: number, total: number): Array<number | 'ellipsis-left' | 'ellipsis-right'> => {
+        if (total <= 7) {
+            return Array.from({ length: total }, (_, i) => i + 1);
+        }
+
+        if (current <= 3) {
+            return [1, 2, 3, 4, 'ellipsis-right', total];
+        }
+
+        if (current >= total - 2) {
+            return [1, 'ellipsis-left', total - 3, total - 2, total - 1, total];
+        }
+
+        return [1, 'ellipsis-left', current - 1, current, current + 1, 'ellipsis-right', total];
+    };
+
+    const renderPagination = () => {
+        if (lastPage <= 1) return null;
+
+        const pages = buildVisiblePages(currentPage, lastPage);
+
+        return (
+            <div className="flex flex-col items-center gap-3">
+                <div className="inline-flex items-center gap-1 rounded-2xl border border-border/60 bg-card/80 p-1.5 shadow-sm backdrop-blur-sm">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        disabled={!hasPreviousPage}
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        className="h-9 w-9 rounded-[5px]"
+                    >
+                        <ChevronLeft className="h-4 w-4" />
+                    </Button>
+
+                    {pages.map((page, index) => {
+                        if (typeof page !== 'number') {
+                            return (
+                                <div key={`${page}-${index}`} className="flex h-9 w-9 items-center justify-center text-muted-foreground">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </div>
+                            );
+                        }
+
+                        const isActive = page === currentPage;
+
+                        return (
+                            <Button
+                                key={page}
+                                variant={isActive ? 'default' : 'ghost'}
+                                size="icon"
+                                onClick={() => handlePageChange(page)}
+                                className={`h-9 w-9 rounded-[5px] text-sm font-semibold ${isActive ? 'shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                                    }`}
+                            >
+                                {page}
+                            </Button>
+                        );
+                    })}
+
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        disabled={!hasNextPage}
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        className="h-9 w-9 rounded-[5px]"
+                    >
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
+                </div>
+
+                <span className="text-xs font-medium text-muted-foreground font-poppins">
+                    Page {currentPage} sur {lastPage}
+                </span>
+            </div>
+        );
+    };
+
     return (
         <div className="min-h-screen bg-background">
             <Header
@@ -233,27 +310,7 @@ export default function App() {
                                         />
                                     ))}
                                 </div>
-                                {lastPage > 1 && (
-                                    <div className="flex items-center justify-center gap-2 pt-6">
-                                        <Button
-                                            variant="outline"
-                                            disabled={!hasPreviousPage}
-                                            onClick={() => handlePageChange(currentPage - 1)}
-                                        >
-                                            Precedent
-                                        </Button>
-                                        <span className="text-sm text-muted-foreground">
-                                            Page {currentPage} sur {lastPage}
-                                        </span>
-                                        <Button
-                                            variant="outline"
-                                            disabled={!hasNextPage}
-                                            onClick={() => handlePageChange(currentPage + 1)}
-                                        >
-                                            Suivant
-                                        </Button>
-                                    </div>
-                                )}
+                                {renderPagination()}
                             </>
                         ) : (
                             <>
@@ -269,27 +326,7 @@ export default function App() {
                                         />
                                     ))}
                                 </div>
-                                {lastPage > 1 && (
-                                    <div className="flex items-center justify-center gap-2 pt-6">
-                                        <Button
-                                            variant="outline"
-                                            disabled={!hasPreviousPage}
-                                            onClick={() => handlePageChange(currentPage - 1)}
-                                        >
-                                            Precedent
-                                        </Button>
-                                        <span className="text-sm text-muted-foreground">
-                                            Page {currentPage} sur {lastPage}
-                                        </span>
-                                        <Button
-                                            variant="outline"
-                                            disabled={!hasNextPage}
-                                            onClick={() => handlePageChange(currentPage + 1)}
-                                        >
-                                            Suivant
-                                        </Button>
-                                    </div>
-                                )}
+                                {renderPagination()}
                             </>
                         )}
                     </div>
