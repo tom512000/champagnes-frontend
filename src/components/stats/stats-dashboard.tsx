@@ -90,14 +90,14 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 			bgColor: 'bg-sky-100',
 		},
 		{
-			title: 'Valeur Estimee',
-			value: `${totalValue.toLocaleString()} EUR`,
+			title: 'Valeur estimée',
+			value: `${totalValue.toFixed(2)} €`,
 			icon: TrendingUp,
 			color: 'text-emerald-600',
 			bgColor: 'bg-emerald-100',
 		},
 		{
-			title: 'Note Moyenne',
+			title: 'Note moyenne',
 			value: averageRating.toFixed(1),
 			icon: Star,
 			color: 'text-amber-600',
@@ -111,7 +111,7 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 			bgColor: 'bg-red-100',
 		},
 		{
-			title: 'Avec Muselet',
+			title: 'Avec muselet',
 			value: museletCount,
 			icon: InspectionPanel,
 			color: 'text-primary',
@@ -127,7 +127,7 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 					Tableau de Bord
 				</h2>
 				<p className="mt-2 text-muted-foreground">
-					Vue ensemble de votre collection
+					Vue d'ensemble de votre collection
 				</p>
 			</div>
 
@@ -231,7 +231,7 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 				{conditionData.length > 0 && (
 					<Card className="lg:col-span-2">
 						<CardHeader>
-							<CardTitle className="font-serif">Repartition des Etats (Capsule Items)</CardTitle>
+							<CardTitle className="font-serif">Repartition des états</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<div className="h-64">
