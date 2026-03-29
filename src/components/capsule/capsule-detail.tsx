@@ -1,12 +1,11 @@
-import { Star, Heart, Edit2, Calendar, Tag, Info, Euro } from 'lucide-react';
-import { APICapsule, RARITY_CONFIG, CONDITION_CONFIG } from '../../utils/types';
+import { Star, Heart, Edit2, Tag, Info, Ruler, Paintbrush, WholeWord, SprayCan } from 'lucide-react';
+import { APICapsule } from '../../utils/types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {
 	Sheet,
 	SheetContent,
 	SheetHeader,
-	SheetTitle,
 } from '../ui/sheet';
 
 interface CapsuleDetailProps {
@@ -17,160 +16,197 @@ interface CapsuleDetailProps {
 	onToggleFavorite: (id: number) => void;
 }
 
-export function CapsuleDetail({ capsule: _capsule, open, onOpenChange, onEdit, onToggleFavorite }: CapsuleDetailProps) {
-	const capsule = _capsule as any;
-
+export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFavorite }: CapsuleDetailProps) {
 	if (!capsule) return null;
 
-	const rarityConfig = RARITY_CONFIG[capsule.rarity || 'common'];
-	const conditionConfig = CONDITION_CONFIG[capsule.condition || 'excellent'];
-
-	const getPattern = () => {
-		switch (capsule.pattern) {
-			case 'striped':
-				return `repeating-linear-gradient(45deg, ${capsule.color}, ${capsule.color} 4px, ${capsule.secondaryColor || '#d4af37'} 4px, ${capsule.secondaryColor || '#d4af37'} 8px)`;
-			case 'dotted':
-				return `radial-gradient(circle at 25% 25%, ${capsule.secondaryColor || '#d4af37'} 2px, transparent 2px), radial-gradient(circle at 75% 75%, ${capsule.secondaryColor || '#d4af37'} 2px, transparent 2px), ${capsule.color}`;
-			case 'checkered':
-				return `repeating-conic-gradient(${capsule.color} 0% 25%, ${capsule.secondaryColor || '#d4af37'} 0% 50%) 50% / 16px 16px`;
-			case 'gradient':
-				return `linear-gradient(135deg, ${capsule.color} 0%, ${capsule.secondaryColor || capsule.color} 100%)`;
-			default:
-				return capsule.color;
-		}
-	};
+	const imagePath = capsule.image ? `/assets/capsules/${capsule.image}` : '';
 
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
 			<SheetContent className="w-full overflow-y-auto sm:max-w-lg">
 				<SheetHeader className="text-left">
 					<div className="flex items-start justify-between">
-						<Badge className={`${rarityConfig.color}`}>
-							{rarityConfig.label}
-						</Badge>
+						<div>
+							<h2 className="font-serif text-2xl font-bold text-foreground">{capsule.producteur.nom}</h2>
+							<p className="mt-1 text-muted-foreground font-poppins">
+								{capsule.lieu.nom}, {capsule.lieu.pays}
+							</p>
+						</div>
 						<button
 							onClick={() => onToggleFavorite(capsule.id)}
 							className="rounded-full p-2 transition-colors hover:bg-muted"
 						>
 							<Heart
-								className={`h-6 w-6 ${capsule.isFavorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground'
-									}`}
+								className={`h-6 w-6 ${capsule.isFavorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground'}`}
 							/>
 						</button>
 					</div>
-					<SheetTitle className="mt-2 font-serif text-2xl">{capsule.name}</SheetTitle>
-					<p className="text-muted-foreground">{capsule.producer}</p>
 				</SheetHeader>
 
 				{/* Large Capsule Visual */}
-				<div className="my-8 flex justify-center">
-					<div
-						className="h-48 w-48 rounded-full shadow-2xl ring-4 ring-primary/20"
-						style={{ background: getPattern() }}
-					>
-						<div className="relative flex h-full items-center justify-center">
-							{/* Shine effect */}
-							<div className="absolute inset-0 rounded-full bg-gradient-to-br from-white/30 via-transparent to-transparent" />
-							{/* Inner ring */}
-							<div className="absolute inset-4 rounded-full border-2 border-white/20" />
-							{/* Center emblem */}
-							<div className="h-16 w-16 rounded-full bg-white/20 backdrop-blur-sm" />
-						</div>
+				<div className="my-4 flex justify-center">
+					<div className="relative h-48 w-48 rounded-full shadow-2xl ring-4 ring-primary/20 overflow-hidden">
+						{imagePath ? (
+							<img
+								src={imagePath}
+								alt={`Capsule ${capsule.id}`}
+								className="w-full h-full object-cover"
+							/>
+						) : (
+							<div className="w-full h-full bg-linear-to-br from-white/30 via-transparent to-transparent" />
+						)}
+						{/* Shine effect */}
+						<div className="absolute inset-0 rounded-full bg-linear-to-br from-white/30 via-transparent to-transparent" />
+						{/* Inner ring */}
+						<div className="absolute inset-4 rounded-full border-2 border-white/20" />
 					</div>
 				</div>
 
-				{/* Rating */}
-				<div className="flex items-center justify-center gap-2">
-					{[...Array(5)].map((_, i) => (
-						<Star
-							key={i}
-							className={`h-6 w-6 ${i < capsule.rating ? 'fill-primary text-primary' : 'text-muted'
-								}`}
-						/>
-					))}
-					<span className="ml-2 text-lg font-medium text-foreground">{capsule.rating}/5</span>
-				</div>
-
 				{/* Details */}
-				<div className="mt-8 space-y-4">
+				<div className="mx-4 mt-4 space-y-4">
 					<div className="grid grid-cols-2 gap-4">
-						{capsule.year && (
-							<div className="rounded-xl bg-muted p-4">
-								<div className="flex items-center gap-2 text-muted-foreground">
-									<Calendar className="h-4 w-4" />
-									<span className="text-sm">Annee</span>
-								</div>
-								<p className="mt-1 text-xl font-semibold text-foreground">{capsule.year}</p>
+						<div className="rounded-xl bg-muted p-4">
+							<div className="flex items-center gap-2 text-muted-foreground">
+								<Tag className="h-4 w-4" />
+								<span className="text-sm font-lexend">Matière</span>
 							</div>
-						)}
+							<p className="mt-1 text-lg font-semibold text-foreground font-poppins">
+								{capsule.matiere.nom}
+							</p>
+						</div>
+
+						<div className="rounded-xl bg-muted p-4">
+							<div className="flex items-center gap-2 text-muted-foreground">
+								<Ruler className="h-4 w-4" />
+								<span className="text-sm font-lexend">Taille</span>
+							</div>
+							<p className="mt-1 text-lg font-semibold text-foreground font-poppins">
+								{capsule.taille.libelle}
+							</p>
+						</div>
 
 						<div className="rounded-xl bg-muted p-4">
 							<div className="flex items-center gap-2 text-muted-foreground">
 								<Info className="h-4 w-4" />
-								<span className="text-sm">Etat</span>
+								<span className="text-sm font-lexend">Avec muselet ?</span>
 							</div>
-							<p className={`mt-1 text-xl font-semibold ${conditionConfig.color}`}>
-								{conditionConfig.label}
+							<p className="mt-1 text-lg font-semibold text-foreground font-poppins">
+								{capsule.muselet ? 'Oui' : 'Non'}
 							</p>
 						</div>
 
-						{capsule.estimatedValue && (
-							<div className="rounded-xl bg-muted p-4">
-								<div className="flex items-center gap-2 text-muted-foreground">
-									<Euro className="h-4 w-4" />
-									<span className="text-sm">Valeur estimee</span>
-								</div>
-								<p className="mt-1 text-xl font-semibold text-foreground">{capsule.estimatedValue} EUR</p>
-							</div>
-						)}
-
-						{capsule.acquired && (
-							<div className="rounded-xl bg-muted p-4">
-								<div className="flex items-center gap-2 text-muted-foreground">
-									<Calendar className="h-4 w-4" />
-									<span className="text-sm">Acquisition</span>
-								</div>
-								<p className="mt-1 font-semibold text-foreground">
-									{new Date(capsule.acquired).toLocaleDateString('fr-FR')}
-								</p>
-							</div>
-						)}
-					</div>
-
-					{/* Tags */}
-					{capsule.tags.length > 0 && (
 						<div className="rounded-xl bg-muted p-4">
 							<div className="flex items-center gap-2 text-muted-foreground">
-								<Tag className="h-4 w-4" />
-								<span className="text-sm">Tags</span>
+								<Info className="h-4 w-4" />
+								<span className="text-sm font-lexend">Quantité</span>
 							</div>
-							<div className="mt-2 flex flex-wrap gap-2">
-								{capsule.tags.map((tag) => (
-									<Badge key={tag} variant="secondary">
-										{tag}
+							<p className="mt-1 text-lg font-semibold text-foreground font-poppins">
+								{capsule.capsuleItems.length} capsule{capsule.capsuleItems.length > 1 ? 's' : ''}
+							</p>
+						</div>
+					</div>
+
+					{/* Couleurs */}
+					{capsule.couleurs.length > 0 && (
+						<div className="rounded-xl bg-muted p-4">
+							<div className="flex items-center gap-2 text-muted-foreground">
+								<Paintbrush className="h-4 w-4" />
+								<span className="text-sm font-lexend">Couleurs ({capsule.couleurs.length})</span>
+							</div>
+							<div className="mt-2 flex flex-wrap gap-2 text-sm text-foreground font-medium font-poppins">
+								{capsule.couleurs.map((couleur) => (
+									<Badge
+										key={couleur.id}
+										variant="secondary"
+										className="rounded-[5px] px-2 py-1"
+									>
+										{couleur.nom}
 									</Badge>
 								))}
 							</div>
 						</div>
 					)}
 
-					{/* Notes */}
-					{capsule.notes && (
+					{/* Inscriptions */}
+					{capsule.inscriptions.length > 0 && (
 						<div className="rounded-xl bg-muted p-4">
-							<p className="text-sm text-muted-foreground">Notes</p>
-							<p className="mt-2 text-foreground">{capsule.notes}</p>
+							<div className="flex items-center gap-2 text-muted-foreground">
+								<WholeWord className="h-4 w-4" />
+								<span className="text-sm font-lexend">Inscriptions ({capsule.inscriptions.length})</span>
+							</div>
+							<div className="mt-2 flex flex-wrap gap-2 text-sm text-foreground font-medium font-poppins">
+								{capsule.inscriptions.map((inscription) => (
+									<Badge
+										key={inscription.id}
+										variant="secondary"
+										className="rounded-[5px] px-2 py-1"
+									>
+										{inscription.nom}
+									</Badge>
+								))}
+							</div>
+						</div>
+					)}
+
+					{/* Decorations */}
+					{capsule.decorations.length > 0 && (
+						<div className="rounded-xl bg-muted p-4">
+							<div className="flex items-center gap-2 text-muted-foreground">
+								<SprayCan className="h-4 w-4" />
+								<span className="text-sm font-lexend">Decorations ({capsule.decorations.length})</span>
+							</div>
+							<div className="mt-2 flex flex-wrap gap-2 text-sm text-foreground font-medium font-poppins">
+								{capsule.decorations.map((decoration) => (
+									<Badge
+										key={decoration.id}
+										variant="secondary"
+										className="rounded-[5px] px-2 py-1"
+									>
+										{decoration.nom}
+									</Badge>
+								))}
+							</div>
 						</div>
 					)}
 				</div>
 
+				{/* Capsule Items */}
+				<div className="mx-4 space-y-4">
+					<h3 className="font-serif text-xl font-bold text-foreground">Détails des Capsules</h3>
+					{capsule.capsuleItems.map((item, index) => (
+						<div key={item.id} className="relative flex flex-col rounded-xl bg-muted p-4 gap-2">
+							{item.prixEstime && (
+								<div className="absolute right-3 top-3 z-10">
+									<Badge className="text-xs shadow-lg bg-primary/90 font-poppins">
+										{item.prixEstime} €
+									</Badge>
+								</div>
+							)}
+							<div className="flex items-center gap-2 text-muted-foreground">
+								<Info className="h-4 w-4" />
+								<span className="text-sm font-lexend">Capsule #{index + 1}</span>
+							</div>
+							<div className="flex items-center gap-1">
+								{[...Array(5)].map((_, i) => (
+									<Star
+										key={i}
+										className={`h-4 w-4 ${i < Math.round(item.etat.note) ? 'fill-primary text-primary' : 'text-muted'}`}
+									/>
+								))}
+								<span className="text-sm font-medium font-poppins">{item.etat.note.toFixed(1)} / 5.0 ({item.etat.libelle})</span>
+							</div>
+						</div>
+					))}
+				</div>
+
 				{/* Edit Button */}
-				<div className="mt-8">
+				<div className="mx-4 mb-4">
 					<Button
 						onClick={() => {
 							onOpenChange(false);
 							onEdit(capsule);
 						}}
-						className="w-full gap-2"
+						className="w-full gap-2 font-medium font-poppins cursor-pointer"
 					>
 						<Edit2 className="h-4 w-4" />
 						Modifier cette capsule

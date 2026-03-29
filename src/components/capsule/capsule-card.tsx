@@ -128,7 +128,7 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 			{capsule.decorations.length > 0 && (
 				<div className="absolute left-3 top-3 z-10">
 					<Badge className="text-xs shadow-lg bg-primary/90">
-						{capsule.decorations.length} décor
+						{capsule.capsuleItems.length} capsule{capsule.capsuleItems.length > 1 ? 's' : ''}
 					</Badge>
 				</div>
 			)}
