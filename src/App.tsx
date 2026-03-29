@@ -16,6 +16,8 @@ import { Wine } from 'lucide-react';
 import { getProducteurs, producteurSelector } from './store/slices/producteur-slice';
 import { getTailles, tailleSelector } from './store/slices/taille-slice';
 import { getEtats, etatSelector } from './store/slices/etat-slice';
+import { getMatieres, matiereSelector } from './store/slices/matiere-slice';
+import { getCouleurs, couleurSelector } from './store/slices/couleur-slice';
 import './App.css';
 
 export default function App() {
@@ -23,6 +25,8 @@ export default function App() {
     const { tailles } = useSelector(tailleSelector);
     const { producteurs } = useSelector(producteurSelector);
     const { etats } = useSelector(etatSelector);
+    const { matieres } = useSelector(matiereSelector);
+    const { couleurs } = useSelector(couleurSelector);
     const [capsules, setCapsules] = useState<Capsule[]>(SAMPLE_CAPSULES);
     const [activeTab, setActiveTab] = useState('collection');
     const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -49,6 +53,8 @@ export default function App() {
         dispatch(getTailles());
         dispatch(getProducteurs());
         dispatch(getEtats());
+        dispatch(getMatieres());
+        dispatch(getCouleurs());
     }, []);
 
     // Get unique producers for filter
