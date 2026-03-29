@@ -97,7 +97,7 @@ export const tailleSlice = createSlice({
             })
             .addCase(updateTaille.fulfilled, (state) => {
                 state.isSuccess = true;
-                state.successMessage = 'Configuration des factures modifiée avec succès.';
+                state.successMessage = 'Modification de la taille réussie.';
                 state.isFetching = false;
             })
             .addCase(updateTaille.pending, (state) => {
@@ -108,7 +108,7 @@ export const tailleSlice = createSlice({
             })
             .addCase(createTaille.fulfilled, (state) => {
                 state.isSuccess = true;
-                state.successMessage = 'Configuration des factures créée avec succès.';
+                state.successMessage = 'Création de la taille réussie.';
                 state.isFetching = false;
             })
             .addCase(createTaille.pending, (state) => {
