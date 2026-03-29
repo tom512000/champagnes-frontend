@@ -137,19 +137,35 @@ export default function App() {
     };
 
     const handleToggleFavorite = async () => {
-        const formData: any = {
-            isFavorite: !viewingCapsule?.isFavorite,
-        };
-        if (!viewingCapsule?.id) return;
-        await dispatch(updateCapsule({
-            key: viewingCapsule.id,
-            formData
-        }));
-        if (viewingCapsule) {
-            setViewingCapsule({
-                ...viewingCapsule,
-                isFavorite: !viewingCapsule.isFavorite
+        // faire 2 if si viewingCapsule ou editingCapsule
+        if (editingCapsule) {
+            const formData: any = {
+                isFavorite: !editingCapsule.isFavorite
+            };
+            if (!editingCapsule.id) return;
+            await dispatch(updateCapsule({
+                key: editingCapsule.id,
+                formData
+            }));
+            setEditingCapsule({
+                ...editingCapsule,
+                isFavorite: !editingCapsule.isFavorite
             });
+        } else if (viewingCapsule) {
+            const formData: any = {
+                isFavorite: !viewingCapsule.isFavorite
+            };
+            if (!viewingCapsule.id) return;
+            await dispatch(updateCapsule({
+                key: viewingCapsule.id,
+                formData
+            }));
+            if (viewingCapsule) {
+                setViewingCapsule({
+                    ...viewingCapsule,
+                    isFavorite: !viewingCapsule.isFavorite
+                });
+            }
         }
         handlePageChange(currentPage);
     };
