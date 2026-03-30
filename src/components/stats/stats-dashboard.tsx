@@ -31,6 +31,7 @@ interface StatisticsPayload {
 	nbMuselet?: number;
 	repartitionNote?: StatsItem[];
 	topProducteurs?: StatsItem[];
+	topInscriptions?: StatsItem[];
 	topCouleurs?: StatsItem[];
 	repartitionLieu?: StatsItem[];
 }
@@ -56,6 +57,7 @@ export function StatsDashboard() {
 
 	const conditionData = Array.isArray(statsApi.repartitionNote) ? statsApi.repartitionNote : [];
 	const topProducers = Array.isArray(statsApi.topProducteurs) ? statsApi.topProducteurs : [];
+	const topInscriptions = Array.isArray(statsApi.topInscriptions) ? statsApi.topInscriptions : [];
 	const topColors = Array.isArray(statsApi.topCouleurs) ? statsApi.topCouleurs : [];
 	const locationData = Array.isArray(statsApi.repartitionLieu) ? statsApi.repartitionLieu : [];
 
@@ -214,11 +216,39 @@ export function StatsDashboard() {
 					</CardContent>
 				</Card>
 
+				{/* Top Inscriptions */}
+				<Card>
+					<CardHeader>
+						<CardTitle className="font-serif">Top Inscriptions</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<div className="space-y-4">
+							{topInscriptions.map((inscription, index) => (
+								<div key={inscription.name} className="space-y-2">
+									<div className="flex items-center justify-between">
+										<div className="flex items-center gap-2">
+											<span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+												{index + 1}
+											</span>
+											<span className="font-medium text-foreground">{inscription.name}</span>
+										</div>
+										<span className="text-sm text-muted-foreground">{inscription.value} capsules</span>
+									</div>
+									<Progress value={totalCapsules > 0 ? (inscription.value / totalCapsules) * 100 : 0} className="h-2" />
+								</div>
+							))}
+							{topInscriptions.length === 0 && (
+								<p className="text-center text-muted-foreground">Aucune inscription disponible</p>
+							)}
+						</div>
+					</CardContent>
+				</Card>
+
 				{/* Repartition des Etats */}
 				{conditionData.length > 0 && (
-					<Card className="lg:col-span-2">
+					<Card>
 						<CardHeader>
-							<CardTitle className="font-serif">Repartition des états</CardTitle>
+							<CardTitle className="font-serif">Répartition des états</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<div className="h-64">
@@ -249,7 +279,7 @@ export function StatsDashboard() {
 				{locationData.length > 0 && (
 					<Card className="lg:col-span-2">
 						<CardHeader>
-							<CardTitle className="font-serif">Repartition par Lieu</CardTitle>
+							<CardTitle className="font-serif">Répartition par Lieu</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<div className="h-64">
