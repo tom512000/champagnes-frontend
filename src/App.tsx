@@ -48,7 +48,7 @@ export default function App() {
     // UI States
     const [activeTab, setActiveTab] = useState('collection');
     const [viewMode, setViewMode] = useState<ViewMode>('grid');
-    const [sortBy, setSortBy] = useState<SortOption>('name');
+    const [sortBy, setSortBy] = useState<SortOption>('producer');
     const [filters, setFilters] = useState<FilterState>({
         search: '',
         producers: [],

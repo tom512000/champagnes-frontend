@@ -98,7 +98,7 @@ export function CapsuleFilters({
     return (
         <div className="space-y-4">
             {/* Search and controls bar */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 {/* Search */}
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -120,28 +120,15 @@ export function CapsuleFilters({
 
                 {/* Controls */}
                 <div className="flex items-center gap-2">
-                    {/* Favorites toggle */}
-                    <Button
-                        variant={filters.isFavorite ? 'default' : 'outline'}
-                        size="icon"
-                        onClick={() => onFiltersChange({ ...filters, isFavorite: !filters.isFavorite })}
-                        className="shrink-0"
-                    >
-                        <Heart className={`h-4 w-4 ${filters.isFavorite ? 'fill-current' : ''}`} />
-                    </Button>
-
                     {/* Sort */}
                     <Select value={sortBy} onValueChange={onSortChange}>
                         <SelectTrigger className="w-[140px] bg-card sm:w-[180px]">
                             <SelectValue placeholder="Trier par" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="name">Nom</SelectItem>
-                            <SelectItem value="producer">Producteur</SelectItem>
-                            <SelectItem value="location">Lieu</SelectItem>
-                            <SelectItem value="material">Matiere</SelectItem>
-                            <SelectItem value="rating">Note</SelectItem>
-                            <SelectItem value="value">Valeur</SelectItem>
+                            <SelectItem className="font-light font-poppins" value="producer">Producteur</SelectItem>
+                            <SelectItem className="font-light font-poppins" value="lieu">Lieu</SelectItem>
+                            <SelectItem className="font-light font-poppins" value="matiere">Matiere</SelectItem>
                         </SelectContent>
                     </Select>
 
@@ -162,6 +149,16 @@ export function CapsuleFilters({
                             <List className="h-4 w-4" />
                         </button>
                     </div>
+
+                    {/* Favorites toggle */}
+                    <Button
+                        variant={filters.isFavorite ? 'default' : 'outline'}
+                        size="icon"
+                        onClick={() => onFiltersChange({ ...filters, isFavorite: !filters.isFavorite })}
+                        className="shrink-0"
+                    >
+                        <Heart className={`h-4 w-4 ${filters.isFavorite ? 'fill-current' : ''}`} />
+                    </Button>
 
                     {/* Filters sheet */}
                     <Sheet>
@@ -462,7 +459,14 @@ export function CapsuleFilters({
                     {filteredCount} sur {totalCount} capsule{totalCount > 1 ? 's' : ''}
                 </span>
 
-                {/* Active filter badges */}
+                {filters.search && (
+                    <Badge variant="secondary" className="gap-1">
+                        Recherche: {filters.search}
+                        <button onClick={() => onFiltersChange({ ...filters, search: '' })}>
+                            <X className="h-3 w-3" />
+                        </button>
+                    </Badge>
+                )}
                 {filters.isFavorite && (
                     <Badge variant="secondary" className="gap-1">
                         Favoris
@@ -529,6 +533,30 @@ export function CapsuleFilters({
                     <Badge key={etat} variant="secondary" className="gap-1">
                         Etat: {etat}
                         <button onClick={() => onFiltersChange({ ...filters, etats: filters.etats.filter((e: string) => e !== etat) })}>
+                            <X className="h-3 w-3" />
+                        </button>
+                    </Badge>
+                ))}
+                {filters.decorations.map((decoration: string) => (
+                    <Badge key={decoration} variant="secondary" className="gap-1">
+                        Decoration: {decoration}
+                        <button onClick={() => onFiltersChange({ ...filters, decorations: filters.decorations.filter((d: string) => d !== decoration) })}>
+                            <X className="h-3 w-3" />
+                        </button>
+                    </Badge>
+                ))}
+                {filters.inscriptions.map((inscription: string) => (
+                    <Badge key={inscription} variant="secondary" className="gap-1">
+                        Inscription: {inscription}
+                        <button onClick={() => onFiltersChange({ ...filters, inscriptions: filters.inscriptions.filter((i: string) => i !== inscription) })}>
+                            <X className="h-3 w-3" />
+                        </button>
+                    </Badge>
+                ))}
+                {filters.lieux.map((lieu: string) => (
+                    <Badge key={lieu} variant="secondary" className="gap-1">
+                        Lieu: {lieu}
+                        <button onClick={() => onFiltersChange({ ...filters, lieux: filters.lieux.filter((l: string) => l !== lieu) })}>
                             <X className="h-3 w-3" />
                         </button>
                     </Badge>
