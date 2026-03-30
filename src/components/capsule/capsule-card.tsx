@@ -132,7 +132,7 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 			{/* Content */}
 			<div className="space-y-3 p-4 pt-0">
 				<div className="text-center">
-					<h3 className="font-serif text-lg font-semibold leading-tight text-foreground">
+					<h3 className="font-serif text-lg font-semibold leading-tight text-foreground text-ellipsis whitespace-nowrap overflow-hidden">
 						{capsule.producteur.nom}
 					</h3>
 					<p className="mt-1 text-sm text-muted-foreground">
