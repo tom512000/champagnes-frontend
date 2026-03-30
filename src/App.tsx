@@ -5,10 +5,11 @@ import { Header } from './components/ui/header';
 import { CapsuleCard } from './components/capsule/capsule-card';
 import { CapsuleFilters } from './components/capsule/capsule-filters';
 import { CapsuleModal } from './components/capsule/capsule-modal';
+import { CapsuleItemModal } from './components/capsule/capsule-item-modal';
 import { CapsuleDetail } from './components/capsule/capsule-detail';
 import { StatsDashboard } from './components/stats/stats-dashboard';
 import { CapsuleShowcase } from './components/capsule/capsule-showcase';
-import { APICapsule, FilterState, ViewMode, SortOption, CapsuleQueryParams } from './utils/types';
+import { APICapsule, CapsuleItem, FilterState, ViewMode, SortOption, CapsuleQueryParams } from './utils/types';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from './components/ui/empty';
 import { Button } from './components/ui/button';
 import { Wine, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
@@ -20,8 +21,8 @@ import { getCouleurs, couleurSelector } from './store/slices/couleur-slice';
 import { getDecorations, decorationSelector } from './store/slices/decoration-slice';
 import { getInscriptions, inscriptionSelector } from './store/slices/inscription-slice';
 import { getLieux, lieuSelector } from './store/slices/lieu-slice';
-import { getCapsuleItems } from './store/slices/capsule-item-slice';
-import { getCapsules, capsuleSelector, updateCapsule } from './store/slices/capsule-slice';
+import { getCapsuleItems, createCapsuleItem, updateCapsuleItem } from './store/slices/capsule-item-slice';
+import { getCapsules, capsuleSelector, createCapsule, updateCapsule } from './store/slices/capsule-slice';
 import './App.css';
 
 export default function App() {
@@ -69,6 +70,9 @@ export default function App() {
     const [editingCapsule, setEditingCapsule] = useState<APICapsule | null>(null);
     const [viewingCapsule, setViewingCapsule] = useState<APICapsule | null>(null);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
+    const [isItemModalOpen, setIsItemModalOpen] = useState(false);
+    const [selectedCapsuleIdForItem, setSelectedCapsuleIdForItem] = useState<number | null>(null);
+    const [editingCapsuleItem, setEditingCapsuleItem] = useState<any | null>(null);
 
     // Initial load
     useEffect(() => {
@@ -181,15 +185,48 @@ export default function App() {
         setIsDetailOpen(true);
     };
 
-    const handleSaveCapsule = () => {
-        // After save, refresh the current page
+    const handleSaveCapsule = async (payload: any) => {
+        if (editingCapsule) {
+            await dispatch(updateCapsule({
+                key: editingCapsule.id,
+                formData: payload,
+            }));
+        } else {
+            await dispatch(createCapsule(payload));
+        }
+
         handlePageChange(currentPage);
         setIsModalOpen(false);
     };
 
-    const handleDeleteCapsule = () => {
-        // After delete, refresh the current page
+    const handleCreateCapsuleItem = (capsule: APICapsule) => {
+        setSelectedCapsuleIdForItem(capsule.id);
+        setEditingCapsuleItem(null);
+        setIsItemModalOpen(true);
+    };
+
+    const handleEditCapsuleItem = (capsule: APICapsule, item: CapsuleItem) => {
+        setSelectedCapsuleIdForItem(capsule.id);
+        setEditingCapsuleItem({
+            ...item,
+            capsule: { '@id': capsule['@id'] },
+        });
+        setIsItemModalOpen(true);
+    };
+
+    const handleSaveCapsuleItem = async (payload: any, itemId?: number) => {
+        if (itemId) {
+            await dispatch(updateCapsuleItem({
+                key: itemId,
+                formData: payload,
+            }));
+        } else {
+            await dispatch(createCapsuleItem(payload));
+        }
+
         handlePageChange(currentPage);
+        setIsItemModalOpen(false);
+        setEditingCapsuleItem(null);
     };
 
     const handleToggleFavorite = async (capsuleId: number) => {
@@ -428,7 +465,22 @@ export default function App() {
                 onOpenChange={setIsModalOpen}
                 capsule={editingCapsule}
                 onSave={handleSaveCapsule}
-                onDelete={handleDeleteCapsule}
+                producteurs={producteurs}
+                couleurs={couleurs}
+                matieres={matieres}
+                tailles={tailles}
+                decorations={decorations}
+                inscriptions={inscriptions}
+            />
+
+            <CapsuleItemModal
+                open={isItemModalOpen}
+                onOpenChange={setIsItemModalOpen}
+                capsules={capsules}
+                etats={etats}
+                selectedCapsuleId={selectedCapsuleIdForItem}
+                item={editingCapsuleItem}
+                onSave={handleSaveCapsuleItem}
             />
 
             <CapsuleDetail
@@ -437,6 +489,8 @@ export default function App() {
                 onOpenChange={setIsDetailOpen}
                 onEdit={handleEditCapsule}
                 onToggleFavorite={handleToggleFavorite}
+                onCreateCapsuleItem={handleCreateCapsuleItem}
+                onEditCapsuleItem={handleEditCapsuleItem}
             />
         </div>
     );

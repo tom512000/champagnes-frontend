@@ -11,7 +11,7 @@ import {
 	ListOrdered,
 	InspectionPanel,
 } from 'lucide-react';
-import type { APICapsule, CapsuleItem } from '@/utils/types';
+import type { APICapsule, CapsuleItem } from '../../utils/types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {

@@ -21,7 +21,7 @@ interface CapsuleItemModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     capsules: APICapsule[];
-    etats: any[];
+    etats: any;
     selectedCapsuleId?: number | null;
     item?: any | null;
     onSave: (payload: any, itemId?: number) => void;
@@ -39,7 +39,11 @@ export function CapsuleItemModal({
     const isEditing = !!item;
 
     const capsuleOptions = useMemo(() => capsules || [], [capsules]);
-    const etatOptions = useMemo(() => etats?.member || [], [etats]);
+    const etatOptions = useMemo(() => {
+        if (Array.isArray(etats)) return etats;
+        if (etats?.member && Array.isArray(etats.member)) return etats.member;
+        return [];
+    }, [etats]);
 
     const [formData, setFormData] = useState<any>({
         capsule: '',
@@ -70,10 +74,13 @@ export function CapsuleItemModal({
         e.preventDefault();
 
         const payload: any = {
-            capsule: formData.capsule,
             etat: formData.etat,
             prixEstime: formData.prixEstime === '' ? null : Number(formData.prixEstime),
         };
+
+        if (!isEditing) {
+            payload.capsule = formData.capsule;
+        }
 
         onSave(payload, item?.id);
         onOpenChange(false);

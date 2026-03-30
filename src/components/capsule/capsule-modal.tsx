@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { APICapsule } from '../../utils/types';
 import { Button } from '../ui/button';
-import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import {
 	Dialog,
@@ -23,13 +22,12 @@ interface CapsuleModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	capsule?: APICapsule | null;
-	producteurs: any[];
-	couleurs: any[];
-	matieres: any[];
-	tailles: any[];
-	lieux: any[];
-	decorations: any[];
-	inscriptions: any[];
+	producteurs: any;
+	couleurs: any;
+	matieres: any;
+	tailles: any;
+	decorations: any;
+	inscriptions: any;
 	onSave: (payload: any) => void;
 }
 
@@ -41,7 +39,6 @@ export function CapsuleModal({
 	couleurs,
 	matieres,
 	tailles,
-	lieux,
 	decorations,
 	inscriptions,
 	onSave,
@@ -65,13 +62,33 @@ export function CapsuleModal({
 		arr.includes(value) ? arr.filter((item) => item !== value) : [...arr, value]
 	);
 
-	const producteurOptions = useMemo(() => producteurs?.member || [], [producteurs]);
-	const couleurOptions = useMemo(() => couleurs?.member || [], [couleurs]);
-	const matiereOptions = useMemo(() => matieres?.member || [], [matieres]);
-	const tailleOptions = useMemo(() => tailles?.member || [], [tailles]);
-	const lieuOptions = useMemo(() => lieux?.member || [], [lieux]);
-	const decorationOptions = useMemo(() => decorations?.member || [], [decorations]);
-	const inscriptionOptions = useMemo(() => inscriptions?.member || [], [inscriptions]);
+	const toOptions = (source: any) => {
+		if (Array.isArray(source)) return source;
+		if (source?.member && Array.isArray(source.member)) return source.member;
+		return [];
+	};
+
+	const producteurOptions = useMemo(() => toOptions(producteurs), [producteurs]);
+	const couleurOptions = useMemo(() => toOptions(couleurs), [couleurs]);
+	const matiereOptions = useMemo(() => toOptions(matieres), [matieres]);
+	const tailleOptions = useMemo(() => toOptions(tailles), [tailles]);
+	const decorationOptions = useMemo(() => toOptions(decorations), [decorations]);
+	const inscriptionOptions = useMemo(() => toOptions(inscriptions), [inscriptions]);
+
+	const selectedProducteur = useMemo(
+		() => producteurOptions.find((item: any) => item['@id'] === formData.producteur),
+		[producteurOptions, formData.producteur],
+	);
+
+	const lieuOptions = useMemo(() => {
+		if (!selectedProducteur) return [];
+		if (Array.isArray(selectedProducteur.lieux)) return selectedProducteur.lieux;
+		if (Array.isArray(selectedProducteur.lieu)) return selectedProducteur.lieu;
+		if (selectedProducteur.lieux?.member && Array.isArray(selectedProducteur.lieux.member)) {
+			return selectedProducteur.lieux.member;
+		}
+		return [];
+	}, [selectedProducteur]);
 
 	useEffect(() => {
 		if (capsule) {
@@ -102,6 +119,28 @@ export function CapsuleModal({
 			});
 		}
 	}, [capsule, open]);
+
+	useEffect(() => {
+		if (!open || capsule) return;
+
+		setFormData((prev: any) => ({
+			...prev,
+			matiere: prev.matiere || matiereOptions[0]?.['@id'] || '',
+			taille: prev.taille || tailleOptions[0]?.['@id'] || '',
+		}));
+	}, [open, capsule, matiereOptions, tailleOptions]);
+
+	useEffect(() => {
+		if (!open || !formData.producteur) return;
+
+		const currentLieuStillValid = lieuOptions.some((item: any) => item['@id'] === formData.lieu);
+		if (currentLieuStillValid) return;
+
+		setFormData((prev: any) => ({
+			...prev,
+			lieu: lieuOptions[0]?.['@id'] || '',
+		}));
+	}, [open, formData.producteur, formData.lieu, lieuOptions]);
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
@@ -139,7 +178,7 @@ export function CapsuleModal({
 								<FieldLabel htmlFor="producteur">Producteur</FieldLabel>
 								<Select
 									value={formData.producteur || ''}
-									onValueChange={(value: string) => setFormData({ ...formData, producteur: value })}
+									onValueChange={(value: string) => setFormData({ ...formData, producteur: value, lieu: '' })}
 								>
 									<SelectTrigger id="producteur">
 										<SelectValue placeholder="Selectionner un producteur" />
@@ -159,9 +198,10 @@ export function CapsuleModal({
 								<Select
 									value={formData.lieu || ''}
 									onValueChange={(value: string) => setFormData({ ...formData, lieu: value })}
+									disabled={!formData.producteur}
 								>
 									<SelectTrigger id="lieu">
-										<SelectValue placeholder="Selectionner un lieu" />
+										<SelectValue placeholder={formData.producteur ? 'Selectionner un lieu' : 'Selectionner d\'abord un producteur'} />
 									</SelectTrigger>
 									<SelectContent>
 										{lieuOptions.map((item: any) => (
@@ -174,7 +214,7 @@ export function CapsuleModal({
 							</Field>
 						</div>
 
-						<div className="grid gap-4 sm:grid-cols-3">
+						<div className="grid gap-4 sm:grid-cols-2">
 							<Field>
 								<FieldLabel htmlFor="matiere">Matiere</FieldLabel>
 								<Select
@@ -211,16 +251,6 @@ export function CapsuleModal({
 										))}
 									</SelectContent>
 								</Select>
-							</Field>
-
-							<Field>
-								<FieldLabel htmlFor="image">Image (nom du fichier)</FieldLabel>
-								<Input
-									id="image"
-									value={formData.image || ''}
-									onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-									placeholder="capsule-123.jpg"
-								/>
 							</Field>
 						</div>
 
