@@ -73,6 +73,9 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 						<Badge variant="outline" className="text-xs">
 							{capsule.muselet ? 'Avec muselet' : 'Sans muselet'}
 						</Badge>
+						<Badge className="text-xs shadow-lg bg-primary/90">
+							{capsule.capsuleItems.length} capsule{capsule.capsuleItems.length > 1 ? 's' : ''}
+						</Badge>
 					</div>
 				</div>
 
@@ -114,14 +117,12 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 				/>
 			</button>
 
-			{/* Decoration indicator */}
-			{capsule.decorations.length > 0 && (
-				<div className="absolute left-3 top-3 z-10">
-					<Badge className="text-xs shadow-lg bg-primary/90">
-						{capsule.capsuleItems.length} capsule{capsule.capsuleItems.length > 1 ? 's' : ''}
-					</Badge>
-				</div>
-			)}
+			{/* Capsule count badge */}
+			<div className="absolute left-3 top-3 z-10">
+				<Badge className="text-xs shadow-lg bg-primary/90">
+					{capsule.capsuleItems.length} capsule{capsule.capsuleItems.length > 1 ? 's' : ''}
+				</Badge>
+			</div>
 
 			{/* Capsule visual */}
 			<div className="flex items-center justify-center bg-linear-to-b from-muted/50 to-transparent px-6 pb-4 pt-14">
