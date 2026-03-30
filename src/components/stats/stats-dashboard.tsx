@@ -62,6 +62,10 @@ export function StatsDashboard() {
 	const locationData = Array.isArray(statsApi.repartitionLieu) ? statsApi.repartitionLieu : [];
 
 	const PIE_COLORS = ['#d97706', '#0ea5e9', '#10b981', '#f97316', '#8b5cf6', '#64748b'];
+	const truncateAxisLabel = (label: string, maxLength = 14) => {
+		if (!label) return '';
+		return label.length > maxLength ? `${label.slice(0, maxLength)}...` : label;
+	};
 
 	const stats = [
 		{
@@ -285,7 +289,16 @@ export function StatsDashboard() {
 							<div className="h-64">
 								<ResponsiveContainer width="100%" height="100%">
 									<BarChart data={locationData}>
-										<XAxis dataKey="name" tick={{ fontSize: 12 }} />
+										<XAxis
+											dataKey="name"
+											height={72}
+											interval={0}
+											minTickGap={20}
+											tick={{ fontSize: 12 }}
+											angle={-20}
+											textAnchor="end"
+											tickFormatter={(value) => truncateAxisLabel(String(value))}
+										/>
 										<YAxis tick={{ fontSize: 12 }} />
 										<Tooltip
 											contentStyle={{
