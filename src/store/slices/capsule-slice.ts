@@ -47,6 +47,10 @@ export const getCapsules: any = createAsyncThunk(
                 queryParams.append('page', params.page.toString());
             }
 
+            if (params.orderBy) {
+                queryParams.append('orderBy', params.orderBy);
+            }
+
             if (params.search) {
                 queryParams.append('search', params.search);
             }

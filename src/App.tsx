@@ -83,7 +83,7 @@ export default function App() {
         dispatch(getCapsuleItems());
 
         // Load first page of capsules
-        dispatch(getCapsules({ page: 1 } as any));
+        dispatch(getCapsules({ page: 1, orderBy: 'producer' } as any));
     }, [dispatch]);
 
     // Fetch capsules when filters or page changes
@@ -93,6 +93,7 @@ export default function App() {
         // Reset to page 1 when filters change
         const queryParams: CapsuleQueryParams = {
             page: 1,
+            orderBy: sortBy,
             search: newFilters.search,
             producers: newFilters.producers.length > 0 ? newFilters.producers : undefined,
             couleurs: newFilters.couleurs.length > 0 ? newFilters.couleurs : undefined,
@@ -113,6 +114,30 @@ export default function App() {
     const handlePageChange = (page: number) => {
         const queryParams: CapsuleQueryParams = {
             page,
+            orderBy: sortBy,
+            search: filters.search,
+            producers: filters.producers.length > 0 ? filters.producers : undefined,
+            couleurs: filters.couleurs.length > 0 ? filters.couleurs : undefined,
+            matieres: filters.matieres.length > 0 ? filters.matieres : undefined,
+            tailles: filters.tailles.length > 0 ? filters.tailles : undefined,
+            etats: filters.etats.length > 0 ? filters.etats : undefined,
+            decorations: filters.decorations.length > 0 ? filters.decorations : undefined,
+            inscriptions: filters.inscriptions.length > 0 ? filters.inscriptions : undefined,
+            lieux: filters.lieux.length > 0 ? filters.lieux : undefined,
+            minRating: filters.minRating > 0 ? filters.minRating : undefined,
+            muselet: filters.muselet,
+            isFavorite: filters.isFavorite,
+        };
+
+        dispatch(getCapsules(queryParams) as any);
+    };
+
+    const handleSortChange = (newSortBy: SortOption) => {
+        setSortBy(newSortBy);
+
+        const queryParams: CapsuleQueryParams = {
+            page: 1,
+            orderBy: newSortBy,
             search: filters.search,
             producers: filters.producers.length > 0 ? filters.producers : undefined,
             couleurs: filters.couleurs.length > 0 ? filters.couleurs : undefined,
@@ -296,7 +321,7 @@ export default function App() {
                             viewMode={viewMode}
                             onViewModeChange={setViewMode}
                             sortBy={sortBy}
-                            onSortChange={(sort: string) => setSortBy(sort as SortOption)}
+                            onSortChange={(sort: string) => handleSortChange(sort as SortOption)}
                             totalCount={totalItems}
                             filteredCount={capsules.length}
                             producers={producers}

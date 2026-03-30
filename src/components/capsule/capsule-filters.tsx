@@ -128,7 +128,8 @@ export function CapsuleFilters({
                         <SelectContent>
                             <SelectItem className="font-light font-poppins" value="producer">Producteur</SelectItem>
                             <SelectItem className="font-light font-poppins" value="lieu">Lieu</SelectItem>
-                            <SelectItem className="font-light font-poppins" value="matiere">Matiere</SelectItem>
+                            <SelectItem className="font-light font-poppins" value="count">Nombre de capsules</SelectItem>
+                            <SelectItem className="font-light font-poppins" value="createdat">Date d'ajout</SelectItem>
                         </SelectContent>
                     </Select>
 
@@ -136,15 +137,13 @@ export function CapsuleFilters({
                     <div className="hidden items-center rounded-lg border border-border bg-card p-1 sm:flex">
                         <button
                             onClick={() => onViewModeChange('grid')}
-                            className={`rounded-md p-2 transition-colors ${viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                                }`}
+                            className={`rounded-md p-2 transition-colors ${viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                         >
                             <Grid3X3 className="h-4 w-4" />
                         </button>
                         <button
                             onClick={() => onViewModeChange('list')}
-                            className={`rounded-md p-2 transition-colors ${viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                                }`}
+                            className={`rounded-md p-2 transition-colors ${viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                         >
                             <List className="h-4 w-4" />
                         </button>

@@ -20,7 +20,7 @@ export interface Capsule {
 }
 
 export type ViewMode = 'grid' | 'list' | 'showcase';
-export type SortOption = 'name' | 'producer' | 'year' | 'rating' | 'rarity' | 'acquired';
+export type SortOption = 'producer' | 'lieu' | 'count' | 'createdat';
 export type SortDirection = 'asc' | 'desc';
 
 export interface FilterState {
@@ -169,6 +169,7 @@ export interface PaginationState {
 
 export interface CapsuleQueryParams {
     page?: number;
+    orderBy?: SortOption;
     search?: string;
     producers?: string[];
     couleurs?: string[];
