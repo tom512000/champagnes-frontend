@@ -26,12 +26,15 @@ export type SortDirection = 'asc' | 'desc';
 export interface FilterState {
     search: string;
     producers: string[];
-    rarities: Capsule['rarity'][];
+    couleurs: string[];
+    matieres: string[];
+    tailles: string[];
+    etats: string[];
+    decorations: string[];
+    inscriptions: string[];
+    lieux: string[];
     minRating: number;
-    colors: string[];
-    yearRange: [number, number];
-    tags: string[];
-    conditions: Capsule['condition'][];
+    muselet: boolean | null;
     isFavorite: boolean;
 }
 
@@ -168,8 +171,14 @@ export interface CapsuleQueryParams {
     page?: number;
     search?: string;
     producers?: string[];
-    rarities?: Capsule['rarity'][];
+    couleurs?: string[];
+    matieres?: string[];
+    tailles?: string[];
+    etats?: string[];
+    decorations?: string[];
+    inscriptions?: string[];
+    lieux?: string[];
     minRating?: number;
-    conditions?: Capsule['condition'][];
+    muselet?: boolean | null;
     isFavorite?: boolean;
 }

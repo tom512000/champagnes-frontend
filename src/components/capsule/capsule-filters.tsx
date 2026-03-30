@@ -1,5 +1,5 @@
 import { Search, SlidersHorizontal, Grid3X3, List, X, Heart } from 'lucide-react';
-import { FilterState, RARITY_CONFIG, CONDITION_CONFIG, ViewMode } from '../../utils/types';
+import { FilterState, ViewMode } from '../../utils/types';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -32,6 +32,13 @@ interface CapsuleFiltersProps {
     totalCount: number;
     filteredCount: number;
     producers: string[];
+    colors: string[];
+    materials: string[];
+    sizes: string[];
+    states: string[];
+    decorations: string[];
+    inscriptions: string[];
+    places: string[];
 }
 
 export function CapsuleFilters({
@@ -44,13 +51,30 @@ export function CapsuleFilters({
     totalCount,
     filteredCount,
     producers,
+    colors,
+    materials,
+    sizes,
+    states,
+    decorations,
+    inscriptions,
+    places,
 }: CapsuleFiltersProps) {
+    const toggleArrayValue = (arr: string[], value: string): string[] => (
+        arr.includes(value) ? arr.filter((item) => item !== value) : [...arr, value]
+    );
+
     const activeFiltersCount = [
         filters.search,
         filters.producers.length > 0,
-        filters.rarities.length > 0,
+        filters.couleurs.length > 0,
+        filters.matieres.length > 0,
+        filters.tailles.length > 0,
+        filters.etats.length > 0,
+        filters.decorations.length > 0,
+        filters.inscriptions.length > 0,
+        filters.lieux.length > 0,
         filters.minRating > 0,
-        filters.conditions.length > 0,
+        filters.muselet !== null,
         filters.isFavorite,
     ].filter(Boolean).length;
 
@@ -58,12 +82,15 @@ export function CapsuleFilters({
         onFiltersChange({
             search: '',
             producers: [],
-            rarities: [],
+            couleurs: [],
+            matieres: [],
+            tailles: [],
+            etats: [],
+            decorations: [],
+            inscriptions: [],
+            lieux: [],
             minRating: 0,
-            colors: [],
-            yearRange: [1900, new Date().getFullYear()],
-            tags: [],
-            conditions: [],
+            muselet: null,
             isFavorite: false,
         });
     };
@@ -111,10 +138,9 @@ export function CapsuleFilters({
                         <SelectContent>
                             <SelectItem value="name">Nom</SelectItem>
                             <SelectItem value="producer">Producteur</SelectItem>
-                            <SelectItem value="year">Annee</SelectItem>
+                            <SelectItem value="location">Lieu</SelectItem>
+                            <SelectItem value="material">Matiere</SelectItem>
                             <SelectItem value="rating">Note</SelectItem>
-                            <SelectItem value="rarity">Rarete</SelectItem>
-                            <SelectItem value="acquired">Date acquisition</SelectItem>
                             <SelectItem value="value">Valeur</SelectItem>
                         </SelectContent>
                     </Select>
@@ -150,12 +176,12 @@ export function CapsuleFilters({
                                 )}
                             </Button>
                         </SheetTrigger>
-                        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+                        <SheetContent showClose={false} className="w-full overflow-y-auto sm:max-w-md">
                             <SheetHeader>
                                 <SheetTitle className="font-serif">Filtres avances</SheetTitle>
                             </SheetHeader>
 
-                            <div className="mt-6 space-y-8">
+                            <div className="mx-4 mt-4 space-y-8">
                                 {/* Favorites */}
                                 <div className="flex items-center justify-between">
                                     <Label htmlFor="favorites" className="font-medium">
@@ -168,6 +194,35 @@ export function CapsuleFilters({
                                             onFiltersChange({ ...filters, isFavorite: checked })
                                         }
                                     />
+                                </div>
+
+                                {/* Muselet */}
+                                <div className="space-y-3">
+                                    <Label className="font-medium">Muselet</Label>
+                                    <Select
+                                        value={
+                                            filters.muselet === null
+                                                ? 'all'
+                                                : filters.muselet
+                                                    ? 'yes'
+                                                    : 'no'
+                                        }
+                                        onValueChange={(value) =>
+                                            onFiltersChange({
+                                                ...filters,
+                                                muselet: value === 'all' ? null : value === 'yes',
+                                            })
+                                        }
+                                    >
+                                        <SelectTrigger className="bg-card">
+                                            <SelectValue placeholder="Tous" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">Tous</SelectItem>
+                                            <SelectItem value="yes">Avec muselet</SelectItem>
+                                            <SelectItem value="no">Sans muselet</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
 
                                 {/* Minimum Rating */}
@@ -210,50 +265,177 @@ export function CapsuleFilters({
                                     </div>
                                 </div>
 
-                                {/* Rarities */}
+                                {/* Couleurs */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Rarete</Label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {(Object.entries(RARITY_CONFIG) as [keyof typeof RARITY_CONFIG, typeof RARITY_CONFIG[keyof typeof RARITY_CONFIG]][]).map(([key, config]) => (
-                                            <button
-                                                key={key}
-                                                onClick={() => {
-                                                    const newRarities = filters.rarities.includes(key)
-                                                        ? filters.rarities.filter((r: string) => r !== key)
-                                                        : [...filters.rarities, key];
-                                                    onFiltersChange({ ...filters, rarities: newRarities });
-                                                }}
-                                                className={`rounded-full px-3 py-1 text-sm transition-all ${filters.rarities.includes(key)
-                                                    ? config.color + ' ring-2 ring-primary ring-offset-2'
-                                                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                                                    }`}
-                                            >
-                                                {config.label}
-                                            </button>
+                                    <Label className="font-medium">Couleurs</Label>
+                                    <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
+                                        {colors.map((color) => (
+                                            <div key={color} className="flex items-center gap-2">
+                                                <Checkbox
+                                                    id={`color-${color}`}
+                                                    checked={filters.couleurs.includes(color)}
+                                                    onCheckedChange={(checked: boolean) => {
+                                                        if (checked) {
+                                                            onFiltersChange({ ...filters, couleurs: toggleArrayValue(filters.couleurs, color) });
+                                                        } else {
+                                                            onFiltersChange({ ...filters, couleurs: filters.couleurs.filter((c: string) => c !== color) });
+                                                        }
+                                                    }}
+                                                />
+                                                <Label htmlFor={`color-${color}`} className="text-sm text-muted-foreground">
+                                                    {color}
+                                                </Label>
+                                            </div>
                                         ))}
                                     </div>
                                 </div>
 
-                                {/* Conditions */}
+                                {/* Matieres */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Etat</Label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {(Object.entries(CONDITION_CONFIG) as [keyof typeof CONDITION_CONFIG, typeof CONDITION_CONFIG[keyof typeof CONDITION_CONFIG]][]).map(([key, config]) => (
-                                            <button
-                                                key={key}
-                                                onClick={() => {
-                                                    const newConditions = filters.conditions.includes(key)
-                                                        ? filters.conditions.filter((c: string) => c !== key)
-                                                        : [...filters.conditions, key];
-                                                    onFiltersChange({ ...filters, conditions: newConditions });
-                                                }}
-                                                className={`rounded-full px-3 py-1 text-sm transition-all ${filters.conditions.includes(key)
-                                                    ? 'bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2'
-                                                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                                                    }`}
-                                            >
-                                                {config.label}
-                                            </button>
+                                    <Label className="font-medium">Matieres</Label>
+                                    <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
+                                        {materials.map((material) => (
+                                            <div key={material} className="flex items-center gap-2">
+                                                <Checkbox
+                                                    id={`material-${material}`}
+                                                    checked={filters.matieres.includes(material)}
+                                                    onCheckedChange={(checked: boolean) => {
+                                                        if (checked) {
+                                                            onFiltersChange({ ...filters, matieres: toggleArrayValue(filters.matieres, material) });
+                                                        } else {
+                                                            onFiltersChange({ ...filters, matieres: filters.matieres.filter((m: string) => m !== material) });
+                                                        }
+                                                    }}
+                                                />
+                                                <Label htmlFor={`material-${material}`} className="text-sm text-muted-foreground">
+                                                    {material}
+                                                </Label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Tailles */}
+                                <div className="space-y-3">
+                                    <Label className="font-medium">Tailles</Label>
+                                    <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
+                                        {sizes.map((size) => (
+                                            <div key={size} className="flex items-center gap-2">
+                                                <Checkbox
+                                                    id={`size-${size}`}
+                                                    checked={filters.tailles.includes(size)}
+                                                    onCheckedChange={(checked: boolean) => {
+                                                        if (checked) {
+                                                            onFiltersChange({ ...filters, tailles: toggleArrayValue(filters.tailles, size) });
+                                                        } else {
+                                                            onFiltersChange({ ...filters, tailles: filters.tailles.filter((t: string) => t !== size) });
+                                                        }
+                                                    }}
+                                                />
+                                                <Label htmlFor={`size-${size}`} className="text-sm text-muted-foreground">
+                                                    {size}
+                                                </Label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Etats */}
+                                <div className="space-y-3">
+                                    <Label className="font-medium">Etats</Label>
+                                    <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
+                                        {states.map((state) => (
+                                            <div key={state} className="flex items-center gap-2">
+                                                <Checkbox
+                                                    id={`state-${state}`}
+                                                    checked={filters.etats.includes(state)}
+                                                    onCheckedChange={(checked: boolean) => {
+                                                        if (checked) {
+                                                            onFiltersChange({ ...filters, etats: toggleArrayValue(filters.etats, state) });
+                                                        } else {
+                                                            onFiltersChange({ ...filters, etats: filters.etats.filter((e: string) => e !== state) });
+                                                        }
+                                                    }}
+                                                />
+                                                <Label htmlFor={`state-${state}`} className="text-sm text-muted-foreground">
+                                                    {state}
+                                                </Label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Decorations */}
+                                <div className="space-y-3">
+                                    <Label className="font-medium">Decorations</Label>
+                                    <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
+                                        {decorations.map((decoration) => (
+                                            <div key={decoration} className="flex items-center gap-2">
+                                                <Checkbox
+                                                    id={`decoration-${decoration}`}
+                                                    checked={filters.decorations.includes(decoration)}
+                                                    onCheckedChange={(checked: boolean) => {
+                                                        if (checked) {
+                                                            onFiltersChange({ ...filters, decorations: toggleArrayValue(filters.decorations, decoration) });
+                                                        } else {
+                                                            onFiltersChange({ ...filters, decorations: filters.decorations.filter((d: string) => d !== decoration) });
+                                                        }
+                                                    }}
+                                                />
+                                                <Label htmlFor={`decoration-${decoration}`} className="text-sm text-muted-foreground">
+                                                    {decoration}
+                                                </Label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Inscriptions */}
+                                <div className="space-y-3">
+                                    <Label className="font-medium">Inscriptions</Label>
+                                    <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
+                                        {inscriptions.map((inscription) => (
+                                            <div key={inscription} className="flex items-center gap-2">
+                                                <Checkbox
+                                                    id={`inscription-${inscription}`}
+                                                    checked={filters.inscriptions.includes(inscription)}
+                                                    onCheckedChange={(checked: boolean) => {
+                                                        if (checked) {
+                                                            onFiltersChange({ ...filters, inscriptions: toggleArrayValue(filters.inscriptions, inscription) });
+                                                        } else {
+                                                            onFiltersChange({ ...filters, inscriptions: filters.inscriptions.filter((i: string) => i !== inscription) });
+                                                        }
+                                                    }}
+                                                />
+                                                <Label htmlFor={`inscription-${inscription}`} className="text-sm text-muted-foreground">
+                                                    {inscription}
+                                                </Label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Lieux */}
+                                <div className="space-y-3">
+                                    <Label className="font-medium">Lieux</Label>
+                                    <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
+                                        {places.map((place) => (
+                                            <div key={place} className="flex items-center gap-2">
+                                                <Checkbox
+                                                    id={`place-${place}`}
+                                                    checked={filters.lieux.includes(place)}
+                                                    onCheckedChange={(checked: boolean) => {
+                                                        if (checked) {
+                                                            onFiltersChange({ ...filters, lieux: toggleArrayValue(filters.lieux, place) });
+                                                        } else {
+                                                            onFiltersChange({ ...filters, lieux: filters.lieux.filter((l: string) => l !== place) });
+                                                        }
+                                                    }}
+                                                />
+                                                <Label htmlFor={`place-${place}`} className="text-sm text-muted-foreground">
+                                                    {place}
+                                                </Label>
+                                            </div>
                                         ))}
                                     </div>
                                 </div>
@@ -312,14 +494,14 @@ export function CapsuleFilters({
                         </button>
                     </Badge>
                 ))}
-                {filters.rarities.map((rarity: string) => (
-                    <Badge key={rarity} variant="secondary" className="gap-1">
-                        {RARITY_CONFIG[rarity as keyof typeof RARITY_CONFIG].label}
+                {filters.couleurs.map((couleur: string) => (
+                    <Badge key={couleur} variant="secondary" className="gap-1">
+                        Couleur: {couleur}
                         <button
                             onClick={() =>
                                 onFiltersChange({
                                     ...filters,
-                                    rarities: filters.rarities.filter((r: string) => r !== rarity),
+                                    couleurs: filters.couleurs.filter((c: string) => c !== couleur),
                                 })
                             }
                         >
@@ -327,6 +509,38 @@ export function CapsuleFilters({
                         </button>
                     </Badge>
                 ))}
+                {filters.matieres.map((matiere: string) => (
+                    <Badge key={matiere} variant="secondary" className="gap-1">
+                        Matiere: {matiere}
+                        <button onClick={() => onFiltersChange({ ...filters, matieres: filters.matieres.filter((m: string) => m !== matiere) })}>
+                            <X className="h-3 w-3" />
+                        </button>
+                    </Badge>
+                ))}
+                {filters.tailles.map((taille: string) => (
+                    <Badge key={taille} variant="secondary" className="gap-1">
+                        Taille: {taille}
+                        <button onClick={() => onFiltersChange({ ...filters, tailles: filters.tailles.filter((t: string) => t !== taille) })}>
+                            <X className="h-3 w-3" />
+                        </button>
+                    </Badge>
+                ))}
+                {filters.etats.map((etat: string) => (
+                    <Badge key={etat} variant="secondary" className="gap-1">
+                        Etat: {etat}
+                        <button onClick={() => onFiltersChange({ ...filters, etats: filters.etats.filter((e: string) => e !== etat) })}>
+                            <X className="h-3 w-3" />
+                        </button>
+                    </Badge>
+                ))}
+                {filters.muselet !== null && (
+                    <Badge variant="secondary" className="gap-1">
+                        {filters.muselet ? 'Avec muselet' : 'Sans muselet'}
+                        <button onClick={() => onFiltersChange({ ...filters, muselet: null })}>
+                            <X className="h-3 w-3" />
+                        </button>
+                    </Badge>
+                )}
             </div>
         </div>
     );

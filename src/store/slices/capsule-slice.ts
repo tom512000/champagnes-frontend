@@ -53,13 +53,49 @@ export const getCapsules: any = createAsyncThunk(
 
             if (params.producers && params.producers.length > 0) {
                 params.producers.forEach(producer => {
-                    queryParams.append('producer[]', producer);
+                    queryParams.append('producteur[]', producer);
                 });
             }
 
-            if (params.rarities && params.rarities.length > 0) {
-                params.rarities.forEach(rarity => {
-                    queryParams.append('rarity[]', rarity);
+            if (params.couleurs && params.couleurs.length > 0) {
+                params.couleurs.forEach(couleur => {
+                    queryParams.append('couleur[]', couleur);
+                });
+            }
+
+            if (params.matieres && params.matieres.length > 0) {
+                params.matieres.forEach(matiere => {
+                    queryParams.append('matiere[]', matiere);
+                });
+            }
+
+            if (params.tailles && params.tailles.length > 0) {
+                params.tailles.forEach(taille => {
+                    queryParams.append('taille[]', taille);
+                });
+            }
+
+            if (params.etats && params.etats.length > 0) {
+                params.etats.forEach(etat => {
+                    queryParams.append('etat[]', etat);
+                });
+            }
+
+            if (params.decorations && params.decorations.length > 0) {
+                params.decorations.forEach(decoration => {
+                    queryParams.append('decoration[]', decoration);
+                });
+            }
+
+            if (params.inscriptions && params.inscriptions.length > 0) {
+                params.inscriptions.forEach(inscription => {
+                    queryParams.append('inscription[]', inscription);
+                });
+            }
+
+            if (params.lieux && params.lieux.length > 0) {
+                params.lieux.forEach(lieu => {
+                    queryParams.append('lieu[]', lieu);
                 });
             }
 
@@ -67,10 +103,8 @@ export const getCapsules: any = createAsyncThunk(
                 queryParams.append('minRating', params.minRating.toString());
             }
 
-            if (params.conditions && params.conditions.length > 0) {
-                params.conditions.forEach(condition => {
-                    queryParams.append('condition[]', condition);
-                });
+            if (params.muselet !== null && params.muselet !== undefined) {
+                queryParams.append('muselet', params.muselet ? 'true' : 'false');
             }
 
             if (params.isFavorite) {

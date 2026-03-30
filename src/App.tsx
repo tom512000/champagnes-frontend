@@ -13,12 +13,13 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyCont
 import { Button } from './components/ui/button';
 import { Wine, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { getProducteurs, producteurSelector } from './store/slices/producteur-slice';
-import { getTailles } from './store/slices/taille-slice';
-import { getEtats } from './store/slices/etat-slice';
-import { getMatieres } from './store/slices/matiere-slice';
-import { getCouleurs } from './store/slices/couleur-slice';
-import { getDecorations } from './store/slices/decoration-slice';
-import { getInscriptions } from './store/slices/inscription-slice';
+import { getTailles, tailleSelector } from './store/slices/taille-slice';
+import { getEtats, etatSelector } from './store/slices/etat-slice';
+import { getMatieres, matiereSelector } from './store/slices/matiere-slice';
+import { getCouleurs, couleurSelector } from './store/slices/couleur-slice';
+import { getDecorations, decorationSelector } from './store/slices/decoration-slice';
+import { getInscriptions, inscriptionSelector } from './store/slices/inscription-slice';
+import { getLieux, lieuSelector } from './store/slices/lieu-slice';
 import { getCapsuleItems } from './store/slices/capsule-item-slice';
 import { getCapsules, capsuleSelector, updateCapsule } from './store/slices/capsule-slice';
 import './App.css';
@@ -26,6 +27,13 @@ import './App.css';
 export default function App() {
     const dispatch = useDispatch<Dispatch>();
     const { producteurs } = useSelector(producteurSelector);
+    const { couleurs } = useSelector(couleurSelector);
+    const { matieres } = useSelector(matiereSelector);
+    const { tailles } = useSelector(tailleSelector);
+    const { etats } = useSelector(etatSelector);
+    const { decorations } = useSelector(decorationSelector);
+    const { inscriptions } = useSelector(inscriptionSelector);
+    const { lieux } = useSelector(lieuSelector);
 
     // Get capsules from store
     const capsuleState = useSelector(capsuleSelector);
@@ -44,12 +52,15 @@ export default function App() {
     const [filters, setFilters] = useState<FilterState>({
         search: '',
         producers: [],
-        rarities: [],
+        couleurs: [],
+        matieres: [],
+        tailles: [],
+        etats: [],
+        decorations: [],
+        inscriptions: [],
+        lieux: [],
         minRating: 0,
-        colors: [],
-        yearRange: [1900, new Date().getFullYear()],
-        tags: [],
-        conditions: [],
+        muselet: null,
         isFavorite: false,
     });
 
@@ -68,6 +79,7 @@ export default function App() {
         dispatch(getCouleurs());
         dispatch(getDecorations());
         dispatch(getInscriptions());
+        dispatch(getLieux());
         dispatch(getCapsuleItems());
 
         // Load first page of capsules
@@ -83,9 +95,15 @@ export default function App() {
             page: 1,
             search: newFilters.search,
             producers: newFilters.producers.length > 0 ? newFilters.producers : undefined,
-            rarities: newFilters.rarities.length > 0 ? newFilters.rarities : undefined,
+            couleurs: newFilters.couleurs.length > 0 ? newFilters.couleurs : undefined,
+            matieres: newFilters.matieres.length > 0 ? newFilters.matieres : undefined,
+            tailles: newFilters.tailles.length > 0 ? newFilters.tailles : undefined,
+            etats: newFilters.etats.length > 0 ? newFilters.etats : undefined,
+            decorations: newFilters.decorations.length > 0 ? newFilters.decorations : undefined,
+            inscriptions: newFilters.inscriptions.length > 0 ? newFilters.inscriptions : undefined,
+            lieux: newFilters.lieux.length > 0 ? newFilters.lieux : undefined,
             minRating: newFilters.minRating > 0 ? newFilters.minRating : undefined,
-            conditions: newFilters.conditions.length > 0 ? newFilters.conditions : undefined,
+            muselet: newFilters.muselet,
             isFavorite: newFilters.isFavorite,
         };
 
@@ -97,9 +115,15 @@ export default function App() {
             page,
             search: filters.search,
             producers: filters.producers.length > 0 ? filters.producers : undefined,
-            rarities: filters.rarities.length > 0 ? filters.rarities : undefined,
+            couleurs: filters.couleurs.length > 0 ? filters.couleurs : undefined,
+            matieres: filters.matieres.length > 0 ? filters.matieres : undefined,
+            tailles: filters.tailles.length > 0 ? filters.tailles : undefined,
+            etats: filters.etats.length > 0 ? filters.etats : undefined,
+            decorations: filters.decorations.length > 0 ? filters.decorations : undefined,
+            inscriptions: filters.inscriptions.length > 0 ? filters.inscriptions : undefined,
+            lieux: filters.lieux.length > 0 ? filters.lieux : undefined,
             minRating: filters.minRating > 0 ? filters.minRating : undefined,
-            conditions: filters.conditions.length > 0 ? filters.conditions : undefined,
+            muselet: filters.muselet,
             isFavorite: filters.isFavorite,
         };
 
@@ -107,7 +131,14 @@ export default function App() {
     };
 
     // Get unique producers for filter
-    const producers = producteurs?.member?.map((p: any) => p.name).sort() || [];
+    const producers = producteurs?.member?.map((p: any) => p.nom).sort() || [];
+    const colors = couleurs?.member?.map((c: any) => c.nom).sort() || [];
+    const materials = matieres?.member?.map((m: any) => m.nom).sort() || [];
+    const sizes = tailles?.member?.map((t: any) => t.libelle).sort() || [];
+    const states = etats?.member?.map((e: any) => e.libelle).sort() || [];
+    const decorationList = decorations?.member?.map((d: any) => d.nom).sort() || [];
+    const inscriptionList = inscriptions?.member?.map((i: any) => i.nom).sort() || [];
+    const places = lieux?.member?.map((l: any) => l.nom).sort() || [];
 
     // Handlers
     const handleAddCapsule = () => {
@@ -269,6 +300,13 @@ export default function App() {
                             totalCount={totalItems}
                             filteredCount={capsules.length}
                             producers={producers}
+                            colors={colors}
+                            materials={materials}
+                            sizes={sizes}
+                            states={states}
+                            decorations={decorationList}
+                            inscriptions={inscriptionList}
+                            places={places}
                         />
 
                         {isFetching ? (
@@ -297,12 +335,15 @@ export default function App() {
                                                     setFilters({
                                                         search: '',
                                                         producers: [],
-                                                        rarities: [],
+                                                        couleurs: [],
+                                                        matieres: [],
+                                                        tailles: [],
+                                                        etats: [],
+                                                        decorations: [],
+                                                        inscriptions: [],
+                                                        lieux: [],
                                                         minRating: 0,
-                                                        colors: [],
-                                                        yearRange: [1900, new Date().getFullYear()],
-                                                        tags: [],
-                                                        conditions: [],
+                                                        muselet: null,
                                                         isFavorite: false,
                                                     });
                                                     dispatch(getCapsules({ page: 1 } as any));
