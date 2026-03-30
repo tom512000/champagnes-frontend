@@ -56,7 +56,9 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 							<h3 className="truncate font-serif text-base font-semibold text-foreground sm:text-lg">
 								Capsule #{capsule.id}
 							</h3>
-							<p className="truncate text-sm text-muted-foreground">{capsule.producteur.nom}</p>
+							<p className="truncate text-sm text-muted-foreground">
+								{capsule.producteur.nom}<span> • </span>{capsule.lieu.nom}
+							</p>
 						</div>
 					</div>
 
@@ -64,9 +66,12 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 						<Badge variant="outline" className="text-xs">
 							{capsule.matiere.nom}
 						</Badge>
-						<span className="text-xs text-muted-foreground">
-							{capsule.lieu.nom} • {capsule.taille.libelle}
-						</span>
+						<Badge variant="outline" className="text-xs">
+							{capsule.taille.libelle}
+						</Badge>
+						<Badge variant="outline" className="text-xs">
+							{capsule.muselet ? 'Avec muselet' : 'Sans muselet'}
+						</Badge>
 					</div>
 				</div>
 

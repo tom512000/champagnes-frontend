@@ -205,7 +205,9 @@ export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFav
 										className={`h-4 w-4 ${i < Math.round(item.etat.note) ? 'fill-primary text-primary' : 'text-muted'}`}
 									/>
 								))}
-								<span className="text-sm font-medium font-poppins">{item.etat.note.toFixed(1)} / 5.0 ({item.etat.libelle})</span>
+								<p className="text-sm font-medium font-poppins">
+									<span className="font-bold">{item.etat.note.toFixed(1)} / 5.0</span> <span className="text-muted-foreground">({item.etat.libelle})</span>
+								</p>
 							</div>
 						</div>
 					))}
