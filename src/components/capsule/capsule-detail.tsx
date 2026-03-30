@@ -11,7 +11,7 @@ import {
 	ListOrdered,
 	InspectionPanel,
 } from 'lucide-react';
-import { APICapsule } from '../../utils/types';
+import type { APICapsule, CapsuleItem } from '@/utils/types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {
@@ -27,9 +27,19 @@ interface CapsuleDetailProps {
 	onOpenChange: (open: boolean) => void;
 	onEdit: (capsule: APICapsule) => void;
 	onToggleFavorite: (id: number) => void;
+	onCreateCapsuleItem: (capsule: APICapsule) => void;
+	onEditCapsuleItem: (capsule: APICapsule, item: CapsuleItem) => void;
 }
 
-export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFavorite }: CapsuleDetailProps) {
+export function CapsuleDetail({
+	capsule,
+	open,
+	onOpenChange,
+	onEdit,
+	onToggleFavorite,
+	onCreateCapsuleItem,
+	onEditCapsuleItem,
+}: CapsuleDetailProps) {
 	if (!capsule) return null;
 
 	const imagePath = capsule.image ? getImageUrl(capsule.image) : '';
@@ -185,9 +195,23 @@ export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFav
 
 				{/* Capsule Items */}
 				<div className="mx-4 space-y-4">
-					<h3 className="font-serif text-xl font-bold text-foreground">Détails des Capsules</h3>
+					<div className="flex items-center justify-between">
+						<h3 className="font-serif text-xl font-bold text-foreground">Détails des Capsules</h3>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => onCreateCapsuleItem(capsule)}
+							className="font-medium font-poppins cursor-pointer"
+						>
+							Ajouter une capsule
+						</Button>
+					</div>
 					{capsule.capsuleItems.map((item, index) => (
-						<div key={item.id} className="relative flex flex-col rounded-xl bg-muted p-4 gap-2">
+						<div
+							key={item.id}
+							onClick={() => onEditCapsuleItem(capsule, item)}
+							className="relative flex flex-col rounded-xl bg-muted p-4 gap-2"
+						>
 							{item.prixEstime && (
 								<div className="absolute right-3 top-3 z-10">
 									<Badge className="text-xs shadow-lg bg-primary/90 font-poppins">
