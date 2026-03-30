@@ -19,6 +19,7 @@ import {
 	SheetContent,
 	SheetHeader,
 } from '../ui/sheet';
+import { getImageUrl } from '../../utils/functions/get-image-url';
 
 interface CapsuleDetailProps {
 	capsule: APICapsule | null;
@@ -31,7 +32,7 @@ interface CapsuleDetailProps {
 export function CapsuleDetail({ capsule, open, onOpenChange, onEdit, onToggleFavorite }: CapsuleDetailProps) {
 	if (!capsule) return null;
 
-	const imagePath = capsule.image ? `/assets/capsules/${capsule.image}` : '';
+	const imagePath = capsule.image ? getImageUrl(capsule.image) : '';
 
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>

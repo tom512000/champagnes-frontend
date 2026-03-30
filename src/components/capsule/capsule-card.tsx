@@ -1,6 +1,7 @@
 import { Heart, Edit2, Eye } from 'lucide-react';
 import { APICapsule } from '../../utils/types';
 import { Badge } from '../ui/badge';
+import { getImageUrl } from '../../utils/functions/get-image-url';
 
 interface CapsuleCardProps {
 	capsule: APICapsule;
@@ -17,7 +18,7 @@ function CapsuleVisual({ capsule, size = 'md' }: { capsule: APICapsule; size?: '
 		lg: 'h-32 w-32',
 	};
 
-	const imagePath = capsule.image ? `/assets/capsules/${capsule.image}` : '';
+	const imagePath = capsule.image ? getImageUrl(capsule.image) : '';
 	const primaryColor = capsule.couleurs[0]?.nom || 'transparent';
 
 	return (

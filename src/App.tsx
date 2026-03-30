@@ -271,7 +271,7 @@ export default function App() {
                             producers={producers}
                         />
 
-                        {isFetching && !capsules ? (
+                        {isFetching ? (
                             <div className="flex items-center justify-center py-12">
                                 <div className="text-muted-foreground">Chargement...</div>
                             </div>
