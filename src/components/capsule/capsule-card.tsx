@@ -55,10 +55,10 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 					<div className="flex items-start justify-between gap-2">
 						<div className="min-w-0 flex-1">
 							<h3 className="truncate font-serif text-base font-semibold text-foreground sm:text-lg">
-								Capsule #{capsule.id}
+								{capsule.producteur.nom}
 							</h3>
 							<p className="truncate text-sm text-muted-foreground">
-								{capsule.producteur.nom}<span> • </span>{capsule.lieu.nom}
+								{capsule.lieu.nom}
 							</p>
 						</div>
 					</div>
@@ -132,9 +132,11 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 			<div className="space-y-3 p-4 pt-0">
 				<div className="text-center">
 					<h3 className="font-serif text-lg font-semibold leading-tight text-foreground">
-						Capsule #{capsule.id}
+						{capsule.producteur.nom}
 					</h3>
-					<p className="mt-1 text-sm text-muted-foreground">{capsule.producteur.nom}</p>
+					<p className="mt-1 text-sm text-muted-foreground">
+						{capsule.lieu.nom}, {capsule.lieu.pays}
+					</p>
 				</div>
 
 				{/* Meta info */}
@@ -159,13 +161,10 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 							</span>
 						))}
 					</div>
-					<p className="text-xs text-center text-muted-foreground">
-						{capsule.lieu.nom}, {capsule.lieu.pays}
-					</p>
 				</div>
 
 				{/* Action buttons */}
-				<div className="flex gap-2 pt-2">
+				<div className="flex gap-2">
 					<button
 						onClick={() => onView(capsule)}
 						className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-muted py-2 text-sm font-medium text-foreground transition-all duration-200 hover:bg-muted/80"
