@@ -349,7 +349,7 @@ export default function App() {
                     </div>
                 )}
 
-                {activeTab === 'stats' && <StatsDashboard capsules={capsules} />}
+                {activeTab === 'stats' && <StatsDashboard />}
 
                 {activeTab === 'showcase' && (
                     <CapsuleShowcase capsules={capsules} onView={handleViewCapsule} />

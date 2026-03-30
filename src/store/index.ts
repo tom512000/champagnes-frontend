@@ -9,6 +9,7 @@ import decorationReducer from './slices/decoration-slice';
 import inscriptionReducer from './slices/inscription-slice';
 import capsuleReducer from './slices/capsule-slice';
 import capsuleItemReducer from './slices/capsule-item-slice';
+import statisticsReducer from './slices/statistics-slice';
 
 export const store = configureStore({
     reducer: {
@@ -22,6 +23,7 @@ export const store = configureStore({
         inscriptions: inscriptionReducer,
         capsules: capsuleReducer,
         capsuleItems: capsuleItemReducer,
+        statistics: statisticsReducer,
     },
 });
 

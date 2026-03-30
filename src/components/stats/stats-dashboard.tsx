@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Dispatch } from 'redux';
 import { Wine, Star, TrendingUp, Heart, Award, InspectionPanel } from 'lucide-react';
-import { APICapsule } from '../../utils/types';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Progress } from '../ui/progress';
 import {
@@ -13,66 +15,51 @@ import {
 	Pie,
 	Cell,
 } from 'recharts';
+import { getStatistics, statisticsSelector } from '../../store/slices/statistics-slice';
 
-interface StatsDashboardProps {
-	capsules: APICapsule[];
+interface StatsItem {
+	name: string;
+	value: number;
 }
 
-export function StatsDashboard({ capsules }: StatsDashboardProps) {
-	// Calculate statistics from API structure
-	const totalCapsules = capsules.length;
-	const allItems = capsules.flatMap((capsule) => capsule.capsuleItems || []);
-	const totalItems = allItems.length;
+interface StatisticsPayload {
+	nbCapsules?: number;
+	nbTotalItems?: number;
+	totalEstimee?: number;
+	avgNote?: number;
+	nbFavoris?: number;
+	nbMuselet?: number;
+	repartitionNote?: StatsItem[];
+	topProducteurs?: StatsItem[];
+	topCouleurs?: StatsItem[];
+	repartitionLieu?: StatsItem[];
+}
 
-	const totalValue = allItems.reduce((sum, item) => {
-		const parsed = Number(item.prixEstime);
-		return Number.isFinite(parsed) ? sum + parsed : sum;
-	}, 0);
+export function StatsDashboard() {
+	const dispatch = useDispatch<Dispatch>();
+	const { statistics, isFetching, isError, errorMessage } = useSelector(statisticsSelector);
 
-	const averageRating = totalItems > 0
-		? allItems.reduce((sum, item) => sum + item.etat.note, 0) / totalItems
-		: 0;
+	useEffect(() => {
+		dispatch(getStatistics());
+	}, [dispatch]);
 
-	const favoritesCount = capsules.filter((capsule) => capsule.isFavorite).length;
-	const museletCount = capsules.filter((capsule) => capsule.muselet).length;
+	const statsApi: StatisticsPayload = statistics && typeof statistics === 'object'
+		? (statistics as StatisticsPayload)
+		: {};
 
-	// Producer distribution
-	const producerCounts = capsules.reduce((acc, capsule) => {
-		const producerName = capsule.producteur?.nom || 'Inconnu';
-		acc[producerName] = (acc[producerName] || 0) + 1;
-		return acc;
-	}, {} as Record<string, number>);
+	const totalCapsules = statsApi.nbCapsules ?? 0;
+	const totalItems = statsApi.nbTotalItems ?? 0;
+	const totalValue = statsApi.totalEstimee ?? 0;
+	const averageRating = statsApi.avgNote ?? 0;
+	const favoritesCount = statsApi.nbFavoris ?? 0;
+	const museletCount = statsApi.nbMuselet ?? 0;
 
-	const topProducers = Object.entries(producerCounts)
-		.sort(([, a], [, b]) => b - a)
-		.slice(0, 5)
-		.map(([name, count]) => ({ name, count }));
+	const conditionData = Array.isArray(statsApi.repartitionNote) ? statsApi.repartitionNote : [];
+	const topProducers = Array.isArray(statsApi.topProducteurs) ? statsApi.topProducteurs : [];
+	const topColors = Array.isArray(statsApi.topCouleurs) ? statsApi.topCouleurs : [];
+	const locationData = Array.isArray(statsApi.repartitionLieu) ? statsApi.repartitionLieu : [];
 
-	// Material distribution
-	const materialCounts = capsules.reduce((acc, capsule) => {
-		const materialName = capsule.matiere?.nom || 'Inconnue';
-		acc[materialName] = (acc[materialName] || 0) + 1;
-		return acc;
-	}, {} as Record<string, number>);
-
-	const materialDistribution = Object.entries(materialCounts)
-		.sort(([, a], [, b]) => b - a)
-		.map(([name, value], index) => ({
-			name,
-			value,
-			color: ['#d97706', '#0ea5e9', '#10b981', '#f97316', '#8b5cf6', '#64748b'][index % 6],
-		}));
-
-	// Condition distribution from capsule items
-	const conditionCounts = allItems.reduce((acc, item) => {
-		const conditionLabel = item.etat?.libelle || 'Inconnu';
-		acc[conditionLabel] = (acc[conditionLabel] || 0) + 1;
-		return acc;
-	}, {} as Record<string, number>);
-
-	const conditionData = Object.entries(conditionCounts)
-		.sort(([, a], [, b]) => b - a)
-		.map(([condition, count]) => ({ condition, count }));
+	const PIE_COLORS = ['#d97706', '#0ea5e9', '#10b981', '#f97316', '#8b5cf6', '#64748b'];
 
 	const stats = [
 		{
@@ -152,19 +139,19 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 
 			{/* Charts */}
 			<div className="grid gap-6 lg:grid-cols-2">
-				{/* Material Distribution */}
+				{/* Top Couleurs */}
 				<Card>
 					<CardHeader>
-						<CardTitle className="font-serif">Repartition par Matiere</CardTitle>
+						<CardTitle className="font-serif">Top Couleurs</CardTitle>
 					</CardHeader>
 					<CardContent>
-						{materialDistribution.length > 0 ? (
+						{topColors.length > 0 ? (
 							<>
 								<div className="h-64">
 									<ResponsiveContainer width="100%" height="100%">
 										<PieChart>
 											<Pie
-												data={materialDistribution}
+												data={topColors}
 												cx="50%"
 												cy="50%"
 												innerRadius={60}
@@ -173,8 +160,8 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 												dataKey="value"
 												label={({ name, value }) => `${name}: ${value}`}
 											>
-												{materialDistribution.map((entry) => (
-													<Cell key={entry.name} fill={entry.color} />
+												{topColors.map((entry, index) => (
+													<Cell key={entry.name} fill={PIE_COLORS[index % PIE_COLORS.length]} />
 												))}
 											</Pie>
 											<Tooltip />
@@ -182,11 +169,11 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 									</ResponsiveContainer>
 								</div>
 								<div className="mt-4 flex flex-wrap justify-center gap-3">
-									{materialDistribution.map((item) => (
+									{topColors.map((item, index) => (
 										<div key={item.name} className="flex items-center gap-2">
 											<div
 												className="h-3 w-3 rounded-full"
-												style={{ backgroundColor: item.color }}
+												style={{ backgroundColor: PIE_COLORS[index % PIE_COLORS.length] }}
 											/>
 											<span className="text-xs text-muted-foreground">{item.name}</span>
 										</div>
@@ -194,7 +181,7 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 								</div>
 							</>
 						) : (
-							<p className="text-center text-muted-foreground">Aucune donnee de matiere disponible</p>
+							<p className="text-center text-muted-foreground">Aucune donnee de couleur disponible</p>
 						)}
 					</CardContent>
 				</Card>
@@ -215,9 +202,9 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 											</span>
 											<span className="font-medium text-foreground">{producer.name}</span>
 										</div>
-										<span className="text-sm text-muted-foreground">{producer.count} capsules</span>
+										<span className="text-sm text-muted-foreground">{producer.value} capsules</span>
 									</div>
-									<Progress value={(producer.count / totalCapsules) * 100} className="h-2" />
+									<Progress value={totalCapsules > 0 ? (producer.value / totalCapsules) * 100 : 0} className="h-2" />
 								</div>
 							))}
 							{topProducers.length === 0 && (
@@ -227,7 +214,7 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 					</CardContent>
 				</Card>
 
-				{/* Condition Distribution */}
+				{/* Repartition des Etats */}
 				{conditionData.length > 0 && (
 					<Card className="lg:col-span-2">
 						<CardHeader>
@@ -237,7 +224,7 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 							<div className="h-64">
 								<ResponsiveContainer width="100%" height="100%">
 									<BarChart data={conditionData}>
-										<XAxis dataKey="condition" tick={{ fontSize: 12 }} />
+										<XAxis dataKey="name" tick={{ fontSize: 12 }} />
 										<YAxis tick={{ fontSize: 12 }} />
 										<Tooltip
 											contentStyle={{
@@ -247,7 +234,7 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 											}}
 										/>
 										<Bar
-											dataKey="count"
+											dataKey="value"
 											fill="var(--primary)"
 											radius={[4, 4, 0, 0]}
 										/>
@@ -257,7 +244,45 @@ export function StatsDashboard({ capsules }: StatsDashboardProps) {
 						</CardContent>
 					</Card>
 				)}
+
+				{/* Repartition des Lieux */}
+				{locationData.length > 0 && (
+					<Card className="lg:col-span-2">
+						<CardHeader>
+							<CardTitle className="font-serif">Repartition par Lieu</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<div className="h-64">
+								<ResponsiveContainer width="100%" height="100%">
+									<BarChart data={locationData}>
+										<XAxis dataKey="name" tick={{ fontSize: 12 }} />
+										<YAxis tick={{ fontSize: 12 }} />
+										<Tooltip
+											contentStyle={{
+												backgroundColor: 'var(--card)',
+												border: '1px solid var(--border)',
+												borderRadius: '8px',
+											}}
+										/>
+										<Bar
+											dataKey="value"
+											fill="#0ea5e9"
+											radius={[4, 4, 0, 0]}
+										/>
+									</BarChart>
+								</ResponsiveContainer>
+							</div>
+						</CardContent>
+					</Card>
+				)}
 			</div>
+
+			{isFetching && (
+				<p className="text-center text-sm text-muted-foreground">Chargement des statistiques...</p>
+			)}
+			{isError && (
+				<p className="text-center text-sm text-red-500">{errorMessage || 'Impossible de charger les statistiques'}</p>
+			)}
 		</div>
 	);
 }
