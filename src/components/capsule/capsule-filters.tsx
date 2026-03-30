@@ -181,10 +181,10 @@ export function CapsuleFilters({
                                 <SheetTitle className="font-serif">Filtres avances</SheetTitle>
                             </SheetHeader>
 
-                            <div className="mx-4 mt-4 space-y-8">
+                            <div className="m-4 space-y-8">
                                 {/* Favorites */}
                                 <div className="flex items-center justify-between">
-                                    <Label htmlFor="favorites" className="font-medium">
+                                    <Label htmlFor="favorites" className="font-normal font-poppins text-sm text-muted-foreground">
                                         Favoris uniquement
                                     </Label>
                                     <Switch
@@ -198,7 +198,7 @@ export function CapsuleFilters({
 
                                 {/* Muselet */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Muselet</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Muselet</Label>
                                     <Select
                                         value={
                                             filters.muselet === null
@@ -218,16 +218,16 @@ export function CapsuleFilters({
                                             <SelectValue placeholder="Tous" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">Tous</SelectItem>
-                                            <SelectItem value="yes">Avec muselet</SelectItem>
-                                            <SelectItem value="no">Sans muselet</SelectItem>
+                                            <SelectItem className="font-poppins text-sm" value="all">Tous</SelectItem>
+                                            <SelectItem className="font-poppins text-sm" value="yes">Avec muselet</SelectItem>
+                                            <SelectItem className="font-poppins text-sm" value="no">Sans muselet</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 {/* Minimum Rating */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Note minimum: {filters.minRating} etoiles</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Note minimum : {filters.minRating} etoiles</Label>
                                     <Slider
                                         value={[filters.minRating]}
                                         onValueChange={([value]: number[]) =>
@@ -240,7 +240,7 @@ export function CapsuleFilters({
 
                                 {/* Producers */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Producteurs</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Producteurs</Label>
                                     <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                                         {producers.map((producer) => (
                                             <div key={producer} className="flex items-center gap-2">
@@ -256,7 +256,7 @@ export function CapsuleFilters({
                                                 />
                                                 <Label
                                                     htmlFor={`producer-${producer}`}
-                                                    className="text-sm text-muted-foreground"
+                                                    className="text-sm text-muted-foreground font-light font-poppins"
                                                 >
                                                     {producer}
                                                 </Label>
@@ -267,7 +267,7 @@ export function CapsuleFilters({
 
                                 {/* Couleurs */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Couleurs</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Couleurs</Label>
                                     <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                                         {colors.map((color) => (
                                             <div key={color} className="flex items-center gap-2">
@@ -282,7 +282,7 @@ export function CapsuleFilters({
                                                         }
                                                     }}
                                                 />
-                                                <Label htmlFor={`color-${color}`} className="text-sm text-muted-foreground">
+                                                <Label htmlFor={`color-${color}`} className="text-sm text-muted-foreground font-light font-poppins">
                                                     {color}
                                                 </Label>
                                             </div>
@@ -292,7 +292,7 @@ export function CapsuleFilters({
 
                                 {/* Matieres */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Matieres</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Matieres</Label>
                                     <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                                         {materials.map((material) => (
                                             <div key={material} className="flex items-center gap-2">
@@ -307,7 +307,7 @@ export function CapsuleFilters({
                                                         }
                                                     }}
                                                 />
-                                                <Label htmlFor={`material-${material}`} className="text-sm text-muted-foreground">
+                                                <Label htmlFor={`material-${material}`} className="text-sm text-muted-foreground font-light font-poppins">
                                                     {material}
                                                 </Label>
                                             </div>
@@ -317,7 +317,7 @@ export function CapsuleFilters({
 
                                 {/* Tailles */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Tailles</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Tailles</Label>
                                     <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                                         {sizes.map((size) => (
                                             <div key={size} className="flex items-center gap-2">
@@ -332,7 +332,7 @@ export function CapsuleFilters({
                                                         }
                                                     }}
                                                 />
-                                                <Label htmlFor={`size-${size}`} className="text-sm text-muted-foreground">
+                                                <Label htmlFor={`size-${size}`} className="text-sm text-muted-foreground font-light font-poppins">
                                                     {size}
                                                 </Label>
                                             </div>
@@ -342,7 +342,7 @@ export function CapsuleFilters({
 
                                 {/* Etats */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Etats</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Etats</Label>
                                     <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                                         {states.map((state) => (
                                             <div key={state} className="flex items-center gap-2">
@@ -357,7 +357,7 @@ export function CapsuleFilters({
                                                         }
                                                     }}
                                                 />
-                                                <Label htmlFor={`state-${state}`} className="text-sm text-muted-foreground">
+                                                <Label htmlFor={`state-${state}`} className="text-sm text-muted-foreground font-light font-poppins">
                                                     {state}
                                                 </Label>
                                             </div>
@@ -367,7 +367,7 @@ export function CapsuleFilters({
 
                                 {/* Decorations */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Decorations</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Decorations</Label>
                                     <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                                         {decorations.map((decoration) => (
                                             <div key={decoration} className="flex items-center gap-2">
@@ -382,7 +382,7 @@ export function CapsuleFilters({
                                                         }
                                                     }}
                                                 />
-                                                <Label htmlFor={`decoration-${decoration}`} className="text-sm text-muted-foreground">
+                                                <Label htmlFor={`decoration-${decoration}`} className="text-sm text-muted-foreground font-light font-poppins">
                                                     {decoration}
                                                 </Label>
                                             </div>
@@ -392,7 +392,7 @@ export function CapsuleFilters({
 
                                 {/* Inscriptions */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Inscriptions</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Inscriptions</Label>
                                     <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                                         {inscriptions.map((inscription) => (
                                             <div key={inscription} className="flex items-center gap-2">
@@ -407,7 +407,7 @@ export function CapsuleFilters({
                                                         }
                                                     }}
                                                 />
-                                                <Label htmlFor={`inscription-${inscription}`} className="text-sm text-muted-foreground">
+                                                <Label htmlFor={`inscription-${inscription}`} className="text-sm text-muted-foreground font-light font-poppins">
                                                     {inscription}
                                                 </Label>
                                             </div>
@@ -417,7 +417,7 @@ export function CapsuleFilters({
 
                                 {/* Lieux */}
                                 <div className="space-y-3">
-                                    <Label className="font-medium">Lieux</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Lieux</Label>
                                     <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                                         {places.map((place) => (
                                             <div key={place} className="flex items-center gap-2">
@@ -432,7 +432,7 @@ export function CapsuleFilters({
                                                         }
                                                     }}
                                                 />
-                                                <Label htmlFor={`place-${place}`} className="text-sm text-muted-foreground">
+                                                <Label htmlFor={`place-${place}`} className="text-sm text-muted-foreground font-light font-poppins">
                                                     {place}
                                                 </Label>
                                             </div>
