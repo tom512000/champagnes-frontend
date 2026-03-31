@@ -10,6 +10,7 @@ import {
 	SprayCan,
 	ListOrdered,
 	InspectionPanel,
+	Search,
 } from 'lucide-react';
 import type { APICapsule, CapsuleItem } from '../../utils/types';
 import { Badge } from '../ui/badge';
@@ -43,6 +44,12 @@ export function CapsuleDetail({
 	if (!capsule) return null;
 
 	const imagePath = capsule.image ? getImageUrl(capsule.image) : '';
+	const handleQuickWebSearch = () => {
+		const inscriptionsQuery = capsule.inscriptions.map((inscription) => inscription.nom).join(' ');
+		const query = `capsule ${capsule.producteur.nom} ${inscriptionsQuery}`.trim();
+		const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+		window.open(searchUrl, '_blank', 'noopener,noreferrer');
+	};
 
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
@@ -238,8 +245,18 @@ export function CapsuleDetail({
 					))}
 				</div>
 
-				{/* Edit Button */}
-				<div className="mx-4 mb-4">
+				<div className="mx-4 mb-4 space-y-2">
+					{/* Quick Web Search */}
+					<Button
+						onClick={handleQuickWebSearch}
+						variant="outline"
+						className="w-full gap-2 font-medium font-poppins cursor-pointer"
+					>
+						<Search className="h-4 w-4" />
+						Recherche web rapide
+					</Button>
+
+					{/* Edit Button */}
 					<Button
 						onClick={() => {
 							onOpenChange(false);
