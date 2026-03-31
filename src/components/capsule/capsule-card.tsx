@@ -171,7 +171,7 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 				<div className="flex gap-2">
 					<button
 						onClick={() => onView(capsule)}
-						className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-muted py-2 text-sm font-medium text-foreground transition-all duration-200 hover:bg-muted/80"
+						className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-muted py-2 text-sm font-medium text-foreground transition-all duration-200 hover:bg-muted/80 cursor-pointer"
 					>
 						<Eye className="h-4 w-4" />
 						Voir
@@ -179,7 +179,7 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 					{canManage && (
 						<button
 							onClick={() => onEdit(capsule)}
-							className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary py-2 text-sm font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90"
+							className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary py-2 text-sm font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 cursor-pointer"
 						>
 							<Edit2 className="h-4 w-4" />
 							Modifier

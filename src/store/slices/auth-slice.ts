@@ -152,7 +152,7 @@ export const continueAsGuest: any = createAsyncThunk(
         token: null,
         user: {
             email: 'guest@local',
-            name: 'Invite',
+            name: 'Invité',
             role: 'guest' as const,
         },
         permissions: ['capsule:read', 'stats:read'],
@@ -221,7 +221,7 @@ export const authSlice = createSlice({
             .addCase(continueAsGuest.rejected, (state) => {
                 state.isFetching = false;
                 state.isError = true;
-                state.errorMessage = 'Impossible de continuer en mode invite.';
+                state.errorMessage = 'Impossible de continuer en mode invité.';
             });
     },
 });

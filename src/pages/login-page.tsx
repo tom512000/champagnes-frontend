@@ -32,7 +32,7 @@ export function LoginPage() {
         setError('');
         const action = await dispatch(continueAsGuest());
         if (action?.meta?.requestStatus !== 'fulfilled') {
-            setError('Impossible de continuer en mode invite.');
+            setError('Impossible de continuer en mode invité.');
         }
     };
 
@@ -130,7 +130,7 @@ export function LoginPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => setShowPassword(!showPassword)}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                                             >
                                                 {showPassword ? (
                                                     <EyeOff className="h-4 w-4" />
@@ -145,7 +145,7 @@ export function LoginPage() {
 
                                 <Button
                                     type="submit"
-                                    className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+                                    className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-medium cursor-pointer"
                                     disabled={isLoading}
                                 >
                                     {isLoading ? (
@@ -170,7 +170,7 @@ export function LoginPage() {
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    className="w-full h-11 mt-6 border-2 border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
+                                    className="w-full h-11 mt-6 border-2 border-border hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer"
                                     onClick={handleGuestLogin}
                                     disabled={isLoading}
                                 >
@@ -194,14 +194,14 @@ export function LoginPage() {
                     </Card>
 
                     {/* Demo credentials hint */}
-                    <Card className="border border-dashed border-primary/30 bg-primary/5">
+                    {/* <Card className="border border-dashed border-primary/30 bg-primary/5">
                         <CardContent className="py-3 px-4">
                             <p className="text-xs text-muted-foreground text-center">
                                 <span className="font-medium text-primary">Démo : </span>
                                 admin@champagnes.fr / champagne2024
                             </p>
                         </CardContent>
-                    </Card>
+                    </Card> */}
 
                     {/* Footer */}
                     <p className="text-center text-sm text-muted-foreground">

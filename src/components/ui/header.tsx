@@ -45,7 +45,7 @@ export function Header({ onAddCapsule, activeTab, onTabChange, user, onLogout, c
                             <button
                                 key={tab.id}
                                 onClick={() => onTabChange(tab.id)}
-                                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${activeTab === tab.id
+                                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 cursor-pointer ${activeTab === tab.id
                                     ? 'bg-primary/10 text-primary'
                                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                                     }`}
@@ -70,7 +70,7 @@ export function Header({ onAddCapsule, activeTab, onTabChange, user, onLogout, c
 
                         {/* User Menu */}
                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
+                            <DropdownMenuTrigger asChild className="cursor-pointer">
                                 <Button
                                     variant="outline"
                                     className="gap-2 border-2 border-border hover:border-primary/50 hover:bg-primary/5"
@@ -89,18 +89,18 @@ export function Header({ onAddCapsule, activeTab, onTabChange, user, onLogout, c
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-48">
                                 <div className="px-2 py-1.5">
-                                    <p className="text-sm font-medium">{user?.name}</p>
-                                    <p className="text-xs text-muted-foreground">
-                                        {isAdmin ? 'Administrateur' : 'Invite'}
+                                    <p className="font-serif font-bold tracking-tight text-foreground">{user?.name}</p>
+                                    <p className="text-xs text-muted-foreground font-poppins">
+                                        {isAdmin ? 'Administrateur' : 'Invité'}
                                     </p>
                                 </div>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                     onClick={onLogout}
-                                    className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                                    className="text-destructive focus:bg-destructive/10 focus:text-destructive font-poppins cursor-pointer"
                                 >
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    Se deconnecter
+                                    <LogOut className="mr-2 h-4 w-4 text-destructive" />
+                                    Se déconnecter
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
