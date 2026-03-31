@@ -70,6 +70,33 @@ export function CapsuleItemModal({
         });
     }, [item, selectedCapsuleId, capsuleOptions, open]);
 
+    useEffect(() => {
+        if (!open || isEditing || formData.etat) return;
+
+        const normalize = (value: string) =>
+            value
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+
+        const preferredByNameAndNote = etatOptions.find((etat: any) => {
+            const label = normalize(etat?.libelle || '');
+            return label.includes('tres bon') && Number(etat?.note) === 4;
+        });
+
+        const preferredByNote = etatOptions.find((etat: any) => Number(etat?.note) === 4);
+        const fallback = etatOptions[0];
+        const selected = preferredByNameAndNote || preferredByNote || fallback;
+
+        if (!selected?.['@id']) return;
+
+        setFormData((prev: any) => ({
+            ...prev,
+            etat: prev.etat || selected['@id'],
+        }));
+    }, [open, isEditing, formData.etat, etatOptions]);
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -91,25 +118,31 @@ export function CapsuleItemModal({
             <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle className="font-serif text-2xl">
-                        {isEditing ? 'Modifier une capsule item' : 'Nouvelle capsule item'}
+                        {isEditing ? 'Modifier une capsule' : 'Nouvelle capsule'}
                     </DialogTitle>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="mt-4 space-y-6">
                     <FieldGroup>
                         <Field>
-                            <FieldLabel htmlFor="capsule">Capsule</FieldLabel>
+                            <FieldLabel htmlFor="capsule" className="font-medium font-poppins">
+                                Capsule
+                            </FieldLabel>
                             <Select
                                 value={formData.capsule || ''}
                                 onValueChange={(value: string) => setFormData({ ...formData, capsule: value })}
-                                disabled={isEditing}
+                                disabled
                             >
-                                <SelectTrigger id="capsule">
+                                <SelectTrigger id="capsule" className="font-light font-poppins">
                                     <SelectValue placeholder="Selectionner une capsule" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {capsuleOptions.map((capsule) => (
-                                        <SelectItem key={capsule.id} value={capsule['@id']}>
+                                        <SelectItem
+                                            key={capsule.id}
+                                            value={capsule['@id']}
+                                            className="font-light font-poppins"
+                                        >
                                             {capsule.producteur.nom} - {capsule.lieu.nom}
                                         </SelectItem>
                                     ))}
@@ -118,17 +151,23 @@ export function CapsuleItemModal({
                         </Field>
 
                         <Field>
-                            <FieldLabel htmlFor="etat">Etat</FieldLabel>
+                            <FieldLabel htmlFor="etat" className="font-medium font-poppins">
+                                État
+                            </FieldLabel>
                             <Select
                                 value={formData.etat || ''}
                                 onValueChange={(value: string) => setFormData({ ...formData, etat: value })}
                             >
-                                <SelectTrigger id="etat">
+                                <SelectTrigger id="etat" className="font-light font-poppins">
                                     <SelectValue placeholder="Selectionner un etat" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {etatOptions.map((etat: any) => (
-                                        <SelectItem key={etat.id} value={etat['@id']}>
+                                        <SelectItem
+                                            key={etat.id}
+                                            value={etat['@id']}
+                                            className="font-light font-poppins"
+                                        >
                                             {etat.libelle} ({etat.note}/5)
                                         </SelectItem>
                                     ))}
@@ -137,7 +176,9 @@ export function CapsuleItemModal({
                         </Field>
 
                         <Field>
-                            <FieldLabel htmlFor="prixEstime">Prix estime (EUR)</FieldLabel>
+                            <FieldLabel htmlFor="prixEstime" className="font-medium font-poppins">
+                                Prix estimé (en €)
+                            </FieldLabel>
                             <Input
                                 id="prixEstime"
                                 type="number"
@@ -145,17 +186,23 @@ export function CapsuleItemModal({
                                 min="0"
                                 value={formData.prixEstime}
                                 onChange={(e) => setFormData({ ...formData, prixEstime: e.target.value })}
-                                placeholder="Ex: 24.50"
+                                placeholder="Exemple : 2.50"
+                                className="font-light font-poppins"
                             />
                         </Field>
                     </FieldGroup>
 
-                    <div className="flex gap-3 sm:ml-auto">
-                        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                    <div className="flex justify-end gap-3 sm:ml-auto">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => onOpenChange(false)}
+                            className="font-medium font-poppins cursor-pointer"
+                        >
                             Annuler
                         </Button>
-                        <Button type="submit">
-                            {isEditing ? 'Enregistrer' : 'Ajouter capsule item'}
+                        <Button type="submit" className="font-medium font-poppins cursor-pointer">
+                            {isEditing ? 'Enregistrer' : 'Ajouter capsule'}
                         </Button>
                     </div>
                 </form>

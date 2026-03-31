@@ -210,7 +210,7 @@ export function CapsuleDetail({
 						<div
 							key={item.id}
 							onClick={() => onEditCapsuleItem(capsule, item)}
-							className="relative flex flex-col rounded-xl bg-muted p-4 gap-2"
+							className="relative flex flex-col rounded-xl bg-muted p-4 gap-2 cursor-pointer"
 						>
 							{item.prixEstime && (
 								<div className="absolute right-3 top-3 z-10">
