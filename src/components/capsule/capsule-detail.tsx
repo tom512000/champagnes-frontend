@@ -214,34 +214,41 @@ export function CapsuleDetail({
 						</Button>
 					</div>
 					{capsule.capsuleItems.map((item, index) => (
-						<div
-							key={item.id}
-							onClick={() => onEditCapsuleItem(capsule, item)}
-							className="relative flex flex-col rounded-xl bg-muted p-4 gap-2 cursor-pointer"
-						>
-							{item.prixEstime && (
-								<div className="absolute right-3 top-3 z-10">
-									<Badge className="text-xs shadow-lg bg-primary/90 font-poppins">
-										{item.prixEstime} €
-									</Badge>
+						(() => {
+							const etatNote = typeof item.etat?.note === 'number' ? item.etat.note : 0;
+							const etatLibelle = item.etat?.libelle || 'Etat indisponible';
+
+							return (
+								<div
+									key={item.id}
+									onClick={() => onEditCapsuleItem(capsule, item)}
+									className="relative flex flex-col rounded-xl bg-muted p-4 gap-2 cursor-pointer"
+								>
+									{item.prixEstime && (
+										<div className="absolute right-3 top-3 z-10">
+											<Badge className="text-xs shadow-lg bg-primary/90 font-poppins">
+												{item.prixEstime} €
+											</Badge>
+										</div>
+									)}
+									<div className="flex items-center gap-2 text-muted-foreground">
+										<Info className="h-4 w-4" />
+										<span className="text-sm font-lexend">Capsule #{index + 1}</span>
+									</div>
+									<div className="flex items-center gap-1">
+										{[...Array(5)].map((_, i) => (
+											<Star
+												key={i}
+												className={`h-4 w-4 ${i < Math.round(etatNote) ? 'fill-primary text-primary' : 'text-muted'}`}
+											/>
+										))}
+										<p className="text-sm font-medium font-poppins">
+											<span className="font-bold">{etatNote.toFixed(1)} / 5.0</span> <span className="text-muted-foreground">({etatLibelle})</span>
+										</p>
+									</div>
 								</div>
-							)}
-							<div className="flex items-center gap-2 text-muted-foreground">
-								<Info className="h-4 w-4" />
-								<span className="text-sm font-lexend">Capsule #{index + 1}</span>
-							</div>
-							<div className="flex items-center gap-1">
-								{[...Array(5)].map((_, i) => (
-									<Star
-										key={i}
-										className={`h-4 w-4 ${i < Math.round(item.etat.note) ? 'fill-primary text-primary' : 'text-muted'}`}
-									/>
-								))}
-								<p className="text-sm font-medium font-poppins">
-									<span className="font-bold">{item.etat.note.toFixed(1)} / 5.0</span> <span className="text-muted-foreground">({item.etat.libelle})</span>
-								</p>
-							</div>
-						</div>
+							);
+						})()
 					))}
 				</div>
 

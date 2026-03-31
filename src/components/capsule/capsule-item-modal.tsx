@@ -202,7 +202,7 @@ export function CapsuleItemModal({
                             Annuler
                         </Button>
                         <Button type="submit" className="font-medium font-poppins cursor-pointer">
-                            {isEditing ? 'Enregistrer' : 'Ajouter capsule'}
+                            {isEditing ? 'Enregistrer' : 'Ajouter'}
                         </Button>
                     </div>
                 </form>

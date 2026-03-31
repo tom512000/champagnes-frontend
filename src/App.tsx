@@ -164,6 +164,7 @@ export default function App() {
     const colors = couleurs?.member?.map((c: any) => c.nom).sort() || [];
     const materials = matieres?.member?.map((m: any) => m.nom).sort() || [];
     const sizes = tailles?.member?.map((t: any) => t.libelle).sort() || [];
+    const etatItems = etats?.member || [];
     const states = etats?.member?.map((e: any) => e.libelle).sort() || [];
     const decorationList = decorations?.member?.map((d: any) => d.nom).sort() || [];
     const inscriptionList = inscriptions?.member?.map((i: any) => i.nom).sort() || [];
@@ -214,14 +215,69 @@ export default function App() {
         setIsItemModalOpen(true);
     };
 
+    const normalizeCapsuleItemForDisplay = (incomingItem: any, previousItem?: CapsuleItem): CapsuleItem => {
+        let resolvedEtat = incomingItem?.etat;
+
+        if (typeof resolvedEtat === 'string') {
+            resolvedEtat = etatItems.find((etat: any) => etat['@id'] === resolvedEtat) || previousItem?.etat;
+        }
+
+        if (!resolvedEtat || typeof resolvedEtat !== 'object') {
+            resolvedEtat = previousItem?.etat;
+        }
+
+        return {
+            ...(previousItem || {}),
+            ...incomingItem,
+            etat: resolvedEtat,
+        } as CapsuleItem;
+    };
+
+    const patchCapsuleItemLocally = (
+        targetCapsule: APICapsule | null,
+        capsuleId: number,
+        item: CapsuleItem,
+        mode: 'create' | 'update',
+    ): APICapsule | null => {
+        if (!targetCapsule || targetCapsule.id !== capsuleId) {
+            return targetCapsule;
+        }
+
+        const nextItems = mode === 'update'
+            ? targetCapsule.capsuleItems.map((currentItem) => {
+                if (currentItem.id !== item.id) return currentItem;
+
+                return normalizeCapsuleItemForDisplay(item, currentItem);
+            })
+            : [...targetCapsule.capsuleItems, normalizeCapsuleItemForDisplay(item)];
+
+        return {
+            ...targetCapsule,
+            capsuleItems: nextItems,
+        };
+    };
+
     const handleSaveCapsuleItem = async (payload: any, itemId?: number) => {
+        const capsuleId = selectedCapsuleIdForItem;
+
         if (itemId) {
-            await dispatch(updateCapsuleItem({
+            const action = await dispatch(updateCapsuleItem({
                 key: itemId,
                 formData: payload,
             }));
+
+            const updatedItem = action?.payload as CapsuleItem | undefined;
+            if (updatedItem && capsuleId) {
+                setViewingCapsule((prev) => patchCapsuleItemLocally(prev, capsuleId, updatedItem, 'update'));
+                setEditingCapsule((prev) => patchCapsuleItemLocally(prev, capsuleId, updatedItem, 'update'));
+            }
         } else {
-            await dispatch(createCapsuleItem(payload));
+            const action = await dispatch(createCapsuleItem(payload));
+            const createdItem = action?.payload as CapsuleItem | undefined;
+            if (createdItem && capsuleId) {
+                setViewingCapsule((prev) => patchCapsuleItemLocally(prev, capsuleId, createdItem, 'create'));
+                setEditingCapsule((prev) => patchCapsuleItemLocally(prev, capsuleId, createdItem, 'create'));
+            }
         }
 
         handlePageChange(currentPage);
