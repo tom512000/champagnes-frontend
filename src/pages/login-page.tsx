@@ -198,7 +198,7 @@ export function LoginPage() {
                         <CardContent className="py-3 px-4">
                             <p className="text-xs text-muted-foreground text-center">
                                 <span className="font-medium text-primary">Démo : </span>
-                                admin@champagnes.fr / champagne2024
+                                admin@champagnes.fr / champagnes123
                             </p>
                         </CardContent>
                     </Card> */}

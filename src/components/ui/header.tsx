@@ -61,7 +61,7 @@ export function Header({ onAddCapsule, activeTab, onTabChange, user, onLogout, c
                         {canAddCapsule && (
                             <Button
                                 onClick={onAddCapsule}
-                                className="group gap-2 bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-300 hover:shadow-xl hover:shadow-primary/30"
+                                className="group gap-2 bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-300 hover:shadow-xl hover:shadow-primary/30 cursor-pointer"
                             >
                                 <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
                                 <span className="hidden sm:inline">Ajouter</span>

@@ -86,7 +86,7 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 						className="rounded-lg p-2 transition-colors hover:bg-muted"
 					>
 						<Heart
-							className={`h-4 w-4 sm:h-5 sm:w-5 ${capsule.isFavorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground'}`}
+							className={`h-4 w-4 sm:h-5 sm:w-5 ${capsule.isFavorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground'} ${canManage && 'cursor-pointer'}`}
 						/>
 					</button>
 					<button
@@ -116,7 +116,7 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 				className="absolute right-3 top-3 z-10 rounded-full bg-card/80 p-2 opacity-0 shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-110 group-hover:opacity-100"
 			>
 				<Heart
-					className={`h-4 w-4 ${capsule.isFavorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground'}`}
+					className={`h-4 w-4 ${capsule.isFavorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground'} ${canManage && 'cursor-pointer'}`}
 				/>
 			</button>
 

@@ -123,12 +123,24 @@ export function CapsuleModal({
 		return [...map.values()];
 	};
 
+	const sortByNom = (a: any, b: any) => (
+		(a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' })
+	);
+
+	const sortLieux = (a: any, b: any) => {
+		const byNom = (a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' });
+		if (byNom !== 0) return byNom;
+
+		return (a?.pays || '').localeCompare(b?.pays || '', 'fr', { sensitivity: 'base' });
+	};
+
 	const producteurOptions = useMemo(() => {
 		const options = mergeUniqueByIri(createdOptions.producteurs, toOptions(producteurs));
-		if (!capsule?.producteur?.['@id']) return options;
+		if (!capsule?.producteur?.['@id']) return [...options].sort(sortByNom);
 
 		const alreadyPresent = options.some((item: any) => item['@id'] === capsule.producteur['@id']);
-		return alreadyPresent ? options : [capsule.producteur, ...options];
+		const nextOptions = alreadyPresent ? options : [capsule.producteur, ...options];
+		return [...nextOptions].sort(sortByNom);
 	}, [producteurs, capsule, createdOptions.producteurs]);
 	const couleurOptions = useMemo(
 		() => [...mergeUniqueByIri(createdOptions.couleurs, toOptions(couleurs))]
@@ -158,9 +170,10 @@ export function CapsuleModal({
 		const createdLieux = createdOptions.lieuxByProducteur?.[formData.producteur] || [];
 		const mergedOptions = mergeUniqueByIri(createdLieux, options);
 
-		if (!capsule?.lieu?.['@id']) return mergedOptions;
+		if (!capsule?.lieu?.['@id']) return [...mergedOptions].sort(sortLieux);
 		const alreadyPresent = options.some((item: any) => item['@id'] === capsule.lieu['@id']);
-		return alreadyPresent ? mergedOptions : [capsule.lieu, ...mergedOptions];
+		const nextOptions = alreadyPresent ? mergedOptions : [capsule.lieu, ...mergedOptions];
+		return [...nextOptions].sort(sortLieux);
 	}, [selectedProducteur, capsule, createdOptions.lieuxByProducteur, formData.producteur]);
 
 	useEffect(() => {
@@ -483,7 +496,7 @@ export function CapsuleModal({
 											type="button"
 											variant="ghost"
 											onClick={() => openAddModal('producteur')}
-											className="h-7 w-7 p-0"
+											className="h-7 w-7 p-0 cursor-pointer"
 										>
 											<Plus className="h-4 w-4" />
 										</Button>
@@ -513,7 +526,7 @@ export function CapsuleModal({
 											variant="ghost"
 											onClick={() => openAddModal('lieu')}
 											disabled={!formData.producteur}
-											className="h-7 w-7 p-0"
+											className="h-7 w-7 p-0 cursor-pointer"
 										>
 											<Plus className="h-4 w-4" />
 										</Button>
@@ -545,7 +558,7 @@ export function CapsuleModal({
 											type="button"
 											variant="ghost"
 											onClick={() => openAddModal('matiere')}
-											className="h-7 w-7 p-0"
+											className="h-7 w-7 p-0 cursor-pointer"
 										>
 											<Plus className="h-4 w-4" />
 										</Button>
@@ -574,7 +587,7 @@ export function CapsuleModal({
 											type="button"
 											variant="ghost"
 											onClick={() => openAddModal('taille')}
-											className="h-7 w-7 p-0"
+											className="h-7 w-7 p-0 cursor-pointer"
 										>
 											<Plus className="h-4 w-4" />
 										</Button>
@@ -604,7 +617,7 @@ export function CapsuleModal({
 										type="button"
 										variant="ghost"
 										onClick={() => openAddModal('couleur')}
-										className="h-7 w-7 p-0"
+										className="h-7 w-7 p-0 cursor-pointer"
 									>
 										<Plus className="h-4 w-4" />
 									</Button>
@@ -634,7 +647,7 @@ export function CapsuleModal({
 											type="button"
 											variant="ghost"
 											onClick={() => openAddModal('decoration')}
-											className="h-7 w-7 p-0"
+											className="h-7 w-7 p-0 cursor-pointer"
 										>
 											<Plus className="h-4 w-4" />
 										</Button>
@@ -663,7 +676,7 @@ export function CapsuleModal({
 											type="button"
 											variant="ghost"
 											onClick={() => openAddModal('inscription')}
-											className="h-7 w-7 p-0"
+											className="h-7 w-7 p-0 cursor-pointer"
 										>
 											<Plus className="h-4 w-4" />
 										</Button>
@@ -724,7 +737,7 @@ export function CapsuleModal({
 									Annuler
 								</Button>
 								<Button type="submit" className="font-medium font-poppins cursor-pointer">
-									{isEditing ? 'Enregistrer' : 'Ajouter a la collection'}
+									{isEditing ? 'Enregistrer' : 'Ajouter'}
 								</Button>
 							</div>
 						</div>
