@@ -21,7 +21,7 @@ import { getCouleurs, couleurSelector } from './store/slices/couleur-slice';
 import { getDecorations, decorationSelector } from './store/slices/decoration-slice';
 import { getInscriptions, inscriptionSelector } from './store/slices/inscription-slice';
 import { getLieux, lieuSelector } from './store/slices/lieu-slice';
-import { getCapsuleItems, createCapsuleItem, updateCapsuleItem } from './store/slices/capsule-item-slice';
+import { getCapsuleItems, createCapsuleItem, updateCapsuleItem, deleteCapsuleItem } from './store/slices/capsule-item-slice';
 import { getCapsules, capsuleSelector, createCapsule, updateCapsule } from './store/slices/capsule-slice';
 import './App.css';
 
@@ -257,6 +257,21 @@ export default function App() {
         };
     };
 
+    const removeCapsuleItemLocally = (
+        targetCapsule: APICapsule | null,
+        capsuleId: number,
+        itemId: number,
+    ): APICapsule | null => {
+        if (!targetCapsule || targetCapsule.id !== capsuleId) {
+            return targetCapsule;
+        }
+
+        return {
+            ...targetCapsule,
+            capsuleItems: targetCapsule.capsuleItems.filter((currentItem) => currentItem.id !== itemId),
+        };
+    };
+
     const handleSaveCapsuleItem = async (payload: any, itemId?: number) => {
         const capsuleId = selectedCapsuleIdForItem;
 
@@ -283,6 +298,20 @@ export default function App() {
         handlePageChange(currentPage);
         setIsItemModalOpen(false);
         setEditingCapsuleItem(null);
+    };
+
+    const handleDeleteCapsuleItem = async (itemId: number) => {
+        const capsuleId = selectedCapsuleIdForItem;
+        await dispatch(deleteCapsuleItem(itemId));
+
+        if (capsuleId) {
+            setViewingCapsule((prev) => removeCapsuleItemLocally(prev, capsuleId, itemId));
+            setEditingCapsule((prev) => removeCapsuleItemLocally(prev, capsuleId, itemId));
+        }
+
+        setIsItemModalOpen(false);
+        setEditingCapsuleItem(null);
+        handlePageChange(currentPage);
     };
 
     const handleToggleFavorite = async (capsuleId: number) => {
@@ -537,6 +566,7 @@ export default function App() {
                 selectedCapsuleId={selectedCapsuleIdForItem}
                 item={editingCapsuleItem}
                 onSave={handleSaveCapsuleItem}
+                onDelete={handleDeleteCapsuleItem}
             />
 
             <CapsuleDetail
