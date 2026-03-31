@@ -29,6 +29,7 @@ interface CapsuleModalProps {
 	decorations: any;
 	inscriptions: any;
 	onSave: (payload: any) => void;
+	onDelete?: (capsuleId: number) => void;
 }
 
 export function CapsuleModal({
@@ -42,6 +43,7 @@ export function CapsuleModal({
 	decorations,
 	inscriptions,
 	onSave,
+	onDelete,
 }: CapsuleModalProps) {
 	const isEditing = !!capsule;
 
@@ -75,7 +77,10 @@ export function CapsuleModal({
 		const alreadyPresent = options.some((item: any) => item['@id'] === capsule.producteur['@id']);
 		return alreadyPresent ? options : [capsule.producteur, ...options];
 	}, [producteurs, capsule]);
-	const couleurOptions = useMemo(() => toOptions(couleurs), [couleurs]);
+	const couleurOptions = useMemo(
+		() => [...toOptions(couleurs)].sort((a: any, b: any) => (a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' })),
+		[couleurs],
+	);
 	const matiereOptions = useMemo(() => toOptions(matieres), [matieres]);
 	const tailleOptions = useMemo(() => toOptions(tailles), [tailles]);
 	const decorationOptions = useMemo(() => toOptions(decorations), [decorations]);
@@ -171,6 +176,11 @@ export function CapsuleModal({
 
 		onSave(payload);
 		onOpenChange(false);
+	};
+
+	const handleDelete = () => {
+		if (!capsule?.id || !onDelete) return;
+		onDelete(capsule.id);
 	};
 
 	return (
@@ -344,13 +354,27 @@ export function CapsuleModal({
 						</div>
 					</FieldGroup>
 
-					<div className="mt-6 flex justify-end gap-3 sm:ml-auto">
-						<Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="font-medium font-poppins cursor-pointer">
-							Annuler
-						</Button>
-						<Button type="submit" className="font-medium font-poppins cursor-pointer">
-							{isEditing ? 'Enregistrer' : 'Ajouter a la collection'}
-						</Button>
+					<div className="mt-6 flex items-center justify-between gap-3 sm:ml-auto">
+						<div>
+							{isEditing && onDelete && capsule?.id && (
+								<Button
+									type="button"
+									variant="outline"
+									onClick={handleDelete}
+									className="text-destructive hover:text-destructive font-medium font-poppins cursor-pointer"
+								>
+									Supprimer
+								</Button>
+							)}
+						</div>
+						<div className="flex gap-3">
+							<Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="font-medium font-poppins cursor-pointer">
+								Annuler
+							</Button>
+							<Button type="submit" className="font-medium font-poppins cursor-pointer">
+								{isEditing ? 'Enregistrer' : 'Ajouter a la collection'}
+							</Button>
+						</div>
 					</div>
 				</form>
 			</DialogContent>

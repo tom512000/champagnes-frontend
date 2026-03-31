@@ -22,7 +22,7 @@ import { getDecorations, decorationSelector } from './store/slices/decoration-sl
 import { getInscriptions, inscriptionSelector } from './store/slices/inscription-slice';
 import { getLieux, lieuSelector } from './store/slices/lieu-slice';
 import { getCapsuleItems, createCapsuleItem, updateCapsuleItem, deleteCapsuleItem } from './store/slices/capsule-item-slice';
-import { getCapsules, capsuleSelector, createCapsule, updateCapsule } from './store/slices/capsule-slice';
+import { getCapsules, capsuleSelector, createCapsule, updateCapsule, deleteCapsule } from './store/slices/capsule-slice';
 import './App.css';
 
 export default function App() {
@@ -198,6 +198,22 @@ export default function App() {
 
         handlePageChange(currentPage);
         setIsModalOpen(false);
+    };
+
+    const handleDeleteCapsule = async (capsuleId: number) => {
+        await dispatch(deleteCapsule({ key: String(capsuleId) }));
+
+        if (viewingCapsule?.id === capsuleId) {
+            setViewingCapsule(null);
+            setIsDetailOpen(false);
+        }
+
+        if (editingCapsule?.id === capsuleId) {
+            setEditingCapsule(null);
+        }
+
+        setIsModalOpen(false);
+        handlePageChange(currentPage);
     };
 
     const handleCreateCapsuleItem = (capsule: APICapsule) => {
@@ -550,6 +566,7 @@ export default function App() {
                 onOpenChange={setIsModalOpen}
                 capsule={editingCapsule}
                 onSave={handleSaveCapsule}
+                onDelete={handleDeleteCapsule}
                 producteurs={producteurs}
                 couleurs={couleurs}
                 matieres={matieres}
