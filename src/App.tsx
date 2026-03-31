@@ -13,14 +13,14 @@ import { APICapsule, CapsuleItem, FilterState, ViewMode, SortOption, CapsuleQuer
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from './components/ui/empty';
 import { Button } from './components/ui/button';
 import { Wine, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
-import { getProducteurs, producteurSelector } from './store/slices/producteur-slice';
-import { getTailles, tailleSelector } from './store/slices/taille-slice';
+import { getProducteurs, producteurSelector, createProducteur } from './store/slices/producteur-slice';
+import { getTailles, tailleSelector, createTaille } from './store/slices/taille-slice';
 import { getEtats, etatSelector } from './store/slices/etat-slice';
-import { getMatieres, matiereSelector } from './store/slices/matiere-slice';
-import { getCouleurs, couleurSelector } from './store/slices/couleur-slice';
-import { getDecorations, decorationSelector } from './store/slices/decoration-slice';
-import { getInscriptions, inscriptionSelector } from './store/slices/inscription-slice';
-import { getLieux, lieuSelector } from './store/slices/lieu-slice';
+import { getMatieres, matiereSelector, createMatiere } from './store/slices/matiere-slice';
+import { getCouleurs, couleurSelector, createCouleur } from './store/slices/couleur-slice';
+import { getDecorations, decorationSelector, createDecoration } from './store/slices/decoration-slice';
+import { getInscriptions, inscriptionSelector, createInscription } from './store/slices/inscription-slice';
+import { getLieux, lieuSelector, createLieu } from './store/slices/lieu-slice';
 import { getCapsuleItems, createCapsuleItem, updateCapsuleItem, deleteCapsuleItem } from './store/slices/capsule-item-slice';
 import { getCapsules, capsuleSelector, createCapsule, updateCapsule, deleteCapsule } from './store/slices/capsule-slice';
 import './App.css';
@@ -199,6 +199,69 @@ export default function App() {
         handlePageChange(currentPage);
         setIsModalOpen(false);
     };
+
+    const createAndRefresh = async (
+        actionCreator: any,
+        payload: any,
+        refreshAction: any,
+    ): Promise<any | null> => {
+        const action: any = await dispatch(actionCreator(payload));
+
+        if (action?.meta?.requestStatus !== 'fulfilled') {
+            return null;
+        }
+
+        await dispatch(refreshAction());
+        return action.payload || null;
+    };
+
+    const handleCreateProducteur = async (nom: string) => (
+        createAndRefresh(createProducteur, { nom }, getProducteurs)
+    );
+
+    const handleCreateLieu = async ({
+        nom,
+        pays,
+        producteurId,
+    }: {
+        nom: string;
+        pays: string;
+        producteurId?: string;
+    }) => {
+        const payload: any = { nom, pays };
+
+        if (producteurId) {
+            payload.producteurs = [producteurId];
+        }
+
+        return createAndRefresh(createLieu, payload, getLieux);
+    };
+
+    const handleCreateMatiere = async (nom: string) => (
+        createAndRefresh(createMatiere, { nom }, getMatieres)
+    );
+
+    const handleCreateTaille = async ({
+        libelle,
+        diametreMm,
+    }: {
+        libelle: string;
+        diametreMm: number;
+    }) => (
+        createAndRefresh(createTaille, { libelle, diametreMm }, getTailles)
+    );
+
+    const handleCreateCouleur = async (nom: string) => (
+        createAndRefresh(createCouleur, { nom }, getCouleurs)
+    );
+
+    const handleCreateDecoration = async (nom: string) => (
+        createAndRefresh(createDecoration, { nom }, getDecorations)
+    );
+
+    const handleCreateInscription = async (nom: string) => (
+        createAndRefresh(createInscription, { nom }, getInscriptions)
+    );
 
     const handleDeleteCapsule = async (capsuleId: number) => {
         await dispatch(deleteCapsule({ key: String(capsuleId) }));
@@ -567,6 +630,13 @@ export default function App() {
                 capsule={editingCapsule}
                 onSave={handleSaveCapsule}
                 onDelete={handleDeleteCapsule}
+                onCreateProducteur={handleCreateProducteur}
+                onCreateLieu={handleCreateLieu}
+                onCreateMatiere={handleCreateMatiere}
+                onCreateTaille={handleCreateTaille}
+                onCreateCouleur={handleCreateCouleur}
+                onCreateDecoration={handleCreateDecoration}
+                onCreateInscription={handleCreateInscription}
                 producteurs={producteurs}
                 couleurs={couleurs}
                 matieres={matieres}
