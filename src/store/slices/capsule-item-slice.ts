@@ -65,6 +65,24 @@ export const updateCapsuleItem: any = createAsyncThunk(
     },
 );
 
+export const deleteCapsuleItem: any = createAsyncThunk(
+    'capsule/deleteCapsuleItem',
+    async (key: string, thunkAPI) => {
+        try {
+            const data: any = await fetchApi(`/capsule_items/${key}`, 'DELETE');
+            if (data.status === HttpCodes.delete) {
+                return data.json;
+            }
+            if (data.status === HttpCodes.notFound) {
+                return thunkAPI.rejectWithValue('Valeur non trouvée');
+            }
+            return thunkAPI.rejectWithValue(data.json.message);
+        } catch (e: any) {
+            return thunkAPI.rejectWithValue(e.response.data.message);
+        }
+    },
+);
+
 function setDefaultPendingState(state: any) {
     state.isError = false;
     state.errorMessage = '';
@@ -97,7 +115,7 @@ export const capsuleItemSlice = createSlice({
             })
             .addCase(updateCapsuleItem.fulfilled, (state) => {
                 state.isSuccess = true;
-                state.successMessage = 'Modification de l\'item de capsule réussie.';
+                state.successMessage = 'Modification de la capsule réussie.';
                 state.isFetching = false;
             })
             .addCase(updateCapsuleItem.pending, (state) => {
@@ -108,13 +126,24 @@ export const capsuleItemSlice = createSlice({
             })
             .addCase(createCapsuleItem.fulfilled, (state) => {
                 state.isSuccess = true;
-                state.successMessage = 'Création de l\'item de capsule réussie.';
+                state.successMessage = 'Création de la capsule réussie.';
                 state.isFetching = false;
             })
             .addCase(createCapsuleItem.pending, (state) => {
                 setDefaultPendingState(state);
             })
             .addCase(createCapsuleItem.rejected, (state, { payload }) => {
+                setDefaultErrorState(state, payload);
+            })
+            .addCase(deleteCapsuleItem.fulfilled, (state) => {
+                state.isSuccess = true;
+                state.successMessage = 'Suppression de la capsule réussie.';
+                state.isFetching = false;
+            })
+            .addCase(deleteCapsuleItem.pending, (state) => {
+                setDefaultPendingState(state);
+            })
+            .addCase(deleteCapsuleItem.rejected, (state, { payload }) => {
                 setDefaultErrorState(state, payload);
             });
     },

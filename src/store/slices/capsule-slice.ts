@@ -169,6 +169,24 @@ export const updateCapsule: any = createAsyncThunk(
     },
 );
 
+export const deleteCapsule: any = createAsyncThunk(
+    'capsule/deleteCapsule',
+    async ({ key }: { key: string }, thunkAPI) => {
+        try {
+            const data: any = await fetchApi(`/capsules/${key}`, 'DELETE');
+            if (data.status === HttpCodes.delete) {
+                return data.json;
+            }
+            if (data.status === HttpCodes.notFound) {
+                return thunkAPI.rejectWithValue('Valeur non trouvée');
+            }
+            return thunkAPI.rejectWithValue(data.json.message);
+        } catch (e: any) {
+            return thunkAPI.rejectWithValue(e.response.data.message);
+        }
+    },
+);
+
 function setDefaultPendingState(state: any) {
     state.isError = false;
     state.errorMessage = '';
@@ -244,6 +262,17 @@ export const capsuleSlice = createSlice({
                 setDefaultPendingState(state);
             })
             .addCase(createCapsule.rejected, (state, { payload }) => {
+                setDefaultErrorState(state, payload);
+            })
+            .addCase(deleteCapsule.fulfilled, (state) => {
+                state.isSuccess = true;
+                state.successMessage = 'Suppression de la capsule réussie.';
+                state.isFetching = false;
+            })
+            .addCase(deleteCapsule.pending, (state) => {
+                setDefaultPendingState(state);
+            })
+            .addCase(deleteCapsule.rejected, (state, { payload }) => {
                 setDefaultErrorState(state, payload);
             });
     },
