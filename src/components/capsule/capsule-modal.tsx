@@ -175,17 +175,17 @@ export function CapsuleModal({
 					<FieldGroup>
 						<div className="grid gap-4 sm:grid-cols-2">
 							<Field>
-								<FieldLabel htmlFor="producteur">Producteur</FieldLabel>
+								<FieldLabel htmlFor="producteur" className="font-medium font-poppins">Producteur</FieldLabel>
 								<Select
 									value={formData.producteur || ''}
 									onValueChange={(value: string) => setFormData({ ...formData, producteur: value, lieu: '' })}
 								>
-									<SelectTrigger id="producteur">
+									<SelectTrigger id="producteur" className="font-light font-poppins">
 										<SelectValue placeholder="Selectionner un producteur" />
 									</SelectTrigger>
 									<SelectContent>
 										{producteurOptions.map((item: any) => (
-											<SelectItem key={item.id} value={item['@id']}>
+											<SelectItem key={item.id} value={item['@id']} className="font-light font-poppins">
 												{item.nom}
 											</SelectItem>
 										))}
@@ -194,18 +194,18 @@ export function CapsuleModal({
 							</Field>
 
 							<Field>
-								<FieldLabel htmlFor="lieu">Lieu</FieldLabel>
+								<FieldLabel htmlFor="lieu" className="font-medium font-poppins">Lieu</FieldLabel>
 								<Select
 									value={formData.lieu || ''}
 									onValueChange={(value: string) => setFormData({ ...formData, lieu: value })}
 									disabled={!formData.producteur}
 								>
-									<SelectTrigger id="lieu">
+									<SelectTrigger id="lieu" className="font-light font-poppins">
 										<SelectValue placeholder={formData.producteur ? 'Selectionner un lieu' : 'Selectionner d\'abord un producteur'} />
 									</SelectTrigger>
 									<SelectContent>
 										{lieuOptions.map((item: any) => (
-											<SelectItem key={item.id} value={item['@id']}>
+											<SelectItem key={item.id} value={item['@id']} className="font-light font-poppins">
 												{item.nom} ({item.pays})
 											</SelectItem>
 										))}
@@ -216,17 +216,17 @@ export function CapsuleModal({
 
 						<div className="grid gap-4 sm:grid-cols-2">
 							<Field>
-								<FieldLabel htmlFor="matiere">Matiere</FieldLabel>
+								<FieldLabel htmlFor="matiere" className="font-medium font-poppins">Matiere</FieldLabel>
 								<Select
 									value={formData.matiere || ''}
 									onValueChange={(value: string) => setFormData({ ...formData, matiere: value })}
 								>
-									<SelectTrigger id="matiere">
+									<SelectTrigger id="matiere" className="font-light font-poppins">
 										<SelectValue placeholder="Selectionner" />
 									</SelectTrigger>
 									<SelectContent>
 										{matiereOptions.map((item: any) => (
-											<SelectItem key={item.id} value={item['@id']}>
+											<SelectItem key={item.id} value={item['@id']} className="font-light font-poppins">
 												{item.nom}
 											</SelectItem>
 										))}
@@ -235,17 +235,17 @@ export function CapsuleModal({
 							</Field>
 
 							<Field>
-								<FieldLabel htmlFor="taille">Taille</FieldLabel>
+								<FieldLabel htmlFor="taille" className="font-medium font-poppins">Taille</FieldLabel>
 								<Select
 									value={formData.taille || ''}
 									onValueChange={(value: string) => setFormData({ ...formData, taille: value })}
 								>
-									<SelectTrigger id="taille">
+									<SelectTrigger id="taille" className="font-light font-poppins">
 										<SelectValue placeholder="Selectionner" />
 									</SelectTrigger>
 									<SelectContent>
 										{tailleOptions.map((item: any) => (
-											<SelectItem key={item.id} value={item['@id']}>
+											<SelectItem key={item.id} value={item['@id']} className="font-light font-poppins">
 												{item.libelle}
 											</SelectItem>
 										))}
@@ -255,7 +255,7 @@ export function CapsuleModal({
 						</div>
 
 						<div className="space-y-3">
-							<Label className="text-sm font-medium">Couleurs</Label>
+							<Label className="text-sm font-medium font-poppins">Couleurs</Label>
 							<div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
 								{couleurOptions.map((item: any) => (
 									<div key={item.id} className="flex items-center gap-2">
@@ -267,7 +267,7 @@ export function CapsuleModal({
 												couleurs: toggleInArray(formData.couleurs, item['@id']),
 											})}
 										/>
-										<Label htmlFor={`couleur-${item.id}`}>{item.nom}</Label>
+										<Label htmlFor={`couleur-${item.id}`} className="font-light font-poppins">{item.nom}</Label>
 									</div>
 								))}
 							</div>
@@ -275,7 +275,7 @@ export function CapsuleModal({
 
 						<div className="grid gap-4 sm:grid-cols-2">
 							<Field>
-								<FieldLabel>Decorations</FieldLabel>
+								<FieldLabel className="font-medium font-poppins">Decorations</FieldLabel>
 								<div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
 									{decorationOptions.map((item: any) => (
 										<div key={item.id} className="flex items-center gap-2">
@@ -287,14 +287,14 @@ export function CapsuleModal({
 													decorations: toggleInArray(formData.decorations, item['@id']),
 												})}
 											/>
-											<Label htmlFor={`decoration-${item.id}`}>{item.nom}</Label>
+											<Label htmlFor={`decoration-${item.id}`} className="font-light font-poppins">{item.nom}</Label>
 										</div>
 									))}
 								</div>
 							</Field>
 
 							<Field>
-								<FieldLabel>Inscriptions</FieldLabel>
+								<FieldLabel className="font-medium font-poppins">Inscriptions</FieldLabel>
 								<div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
 									{inscriptionOptions.map((item: any) => (
 										<div key={item.id} className="flex items-center gap-2">
@@ -306,7 +306,7 @@ export function CapsuleModal({
 													inscriptions: toggleInArray(formData.inscriptions, item['@id']),
 												})}
 											/>
-											<Label htmlFor={`inscription-${item.id}`}>{item.nom}</Label>
+											<Label htmlFor={`inscription-${item.id}`} className="font-light font-poppins">{item.nom}</Label>
 										</div>
 									))}
 								</div>
@@ -315,7 +315,7 @@ export function CapsuleModal({
 
 						<div className="grid gap-4 sm:grid-cols-2">
 							<div className="flex items-center justify-between rounded-lg border border-border p-3">
-								<Label htmlFor="muselet">Avec muselet</Label>
+								<Label htmlFor="muselet" className="font-medium font-poppins">Avec muselet</Label>
 								<Checkbox
 									id="muselet"
 									checked={formData.muselet}
@@ -323,7 +323,7 @@ export function CapsuleModal({
 								/>
 							</div>
 							<div className="flex items-center justify-between rounded-lg border border-border p-3">
-								<Label htmlFor="favorite">Favori</Label>
+								<Label htmlFor="favorite" className="font-medium font-poppins">Favori</Label>
 								<Checkbox
 									id="favorite"
 									checked={formData.isFavorite}
@@ -333,11 +333,11 @@ export function CapsuleModal({
 						</div>
 					</FieldGroup>
 
-					<div className="flex gap-3 sm:ml-auto">
-						<Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+					<div className="flex justify-end gap-3 sm:ml-auto">
+						<Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="font-medium font-poppins cursor-pointer">
 							Annuler
 						</Button>
-						<Button type="submit">
+						<Button type="submit" className="font-medium font-poppins cursor-pointer">
 							{isEditing ? 'Enregistrer' : 'Ajouter a la collection'}
 						</Button>
 					</div>
