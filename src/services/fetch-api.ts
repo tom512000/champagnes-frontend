@@ -3,9 +3,33 @@ import history from '../history';
 // const apiUrl = import.meta.env.BACKEND_URL;
 const backendUrl = 'http://localhost:8000/api';
 
+function readPermissionsFromStorage(): string | null {
+    try {
+        const authRaw = localStorage.getItem('auth');
+        if (authRaw) {
+            const auth = JSON.parse(authRaw);
+            if (Array.isArray(auth.permissions) && auth.permissions.length > 0) {
+                return auth.permissions.join(',');
+            }
+        }
+
+        const persisted = localStorage.getItem('persist:root');
+        if (!persisted) return null;
+
+        const root = JSON.parse(persisted);
+        if (!root.session) return null;
+
+        const session = JSON.parse(root.session);
+        return session.permissions || null;
+    } catch {
+        return null;
+    }
+}
+
 function disconnectUserIfTokenExpired(status: number) {
     if (status === 401) {
         localStorage.removeItem('persist:root');
+        localStorage.removeItem('auth');
         localStorage.removeItem('token');
         history.push('/login');
         window.location.reload();
@@ -32,17 +56,11 @@ export default async function fetchApi(
         });
     }
 
-    if (localStorage.getItem('persist:root')) {
-        if (JSON.parse(localStorage.getItem('persist:root') as string).session) {
-            const session = JSON.parse(
-                JSON.parse(localStorage.getItem('persist:root') as string).session
-            );
-            if (session.permissions) {
-                Object.assign(headers, {
-                    Permissions: session.permissions,
-                });
-            }
-        }
+    const permissions = readPermissionsFromStorage();
+    if (permissions) {
+        Object.assign(headers, {
+            Permissions: permissions,
+        });
     }
 
     const contentType = (method === 'PATCH' || method === 'PUT')
@@ -119,17 +137,11 @@ export async function fetchApiEmpty(
         });
     }
 
-    if (localStorage.getItem('persist:root')) {
-        if (JSON.parse(localStorage.getItem('persist:root') as string).session) {
-            const session = JSON.parse(
-                JSON.parse(localStorage.getItem('persist:root') as string).session
-            );
-            if (session.permissions) {
-                Object.assign(headers, {
-                    Permissions: session.permissions,
-                });
-            }
-        }
+    const permissions = readPermissionsFromStorage();
+    if (permissions) {
+        Object.assign(headers, {
+            Permissions: permissions,
+        });
     }
 
     const res = await fetch(`${backendUrl}${endpoint}`, {
@@ -178,17 +190,11 @@ export async function fetchApiDownload(
         });
     }
 
-    if (localStorage.getItem('persist:root')) {
-        if (JSON.parse(localStorage.getItem('persist:root') as string).session) {
-            const session = JSON.parse(
-                JSON.parse(localStorage.getItem('persist:root') as string).session
-            );
-            if (session.permissions) {
-                Object.assign(headers, {
-                    Permissions: session.permissions,
-                });
-            }
-        }
+    const permissions = readPermissionsFromStorage();
+    if (permissions) {
+        Object.assign(headers, {
+            Permissions: permissions,
+        });
     }
 
     const contentType = (method === 'PATCH' || method === 'PUT')

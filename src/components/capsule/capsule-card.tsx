@@ -9,6 +9,7 @@ interface CapsuleCardProps {
 	onView: (capsule: APICapsule) => void;
 	onToggleFavorite: (id: number) => void;
 	viewMode?: 'grid' | 'list';
+	canManage?: boolean;
 }
 
 function CapsuleVisual({ capsule, size = 'md' }: { capsule: APICapsule; size?: 'sm' | 'md' | 'lg' }) {
@@ -45,7 +46,7 @@ function CapsuleVisual({ capsule, size = 'md' }: { capsule: APICapsule; size?: '
 	);
 }
 
-export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMode = 'grid' }: CapsuleCardProps) {
+export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMode = 'grid', canManage = true }: CapsuleCardProps) {
 	if (viewMode === 'list') {
 		return (
 			<div className="group flex items-center gap-4 rounded-xl border border-border bg-card p-3 transition-all duration-300 hover:border-primary/30 hover:bg-card/80 hover:shadow-lg sm:gap-6 sm:p-4">
@@ -94,12 +95,14 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 					>
 						<Eye className="h-4 w-4 text-muted-foreground sm:h-5 sm:w-5" />
 					</button>
-					<button
-						onClick={() => onEdit(capsule)}
-						className="rounded-lg p-2 transition-colors hover:bg-muted"
-					>
-						<Edit2 className="h-4 w-4 text-muted-foreground sm:h-5 sm:w-5" />
-					</button>
+					{canManage && (
+						<button
+							onClick={() => onEdit(capsule)}
+							className="rounded-lg p-2 transition-colors hover:bg-muted"
+						>
+							<Edit2 className="h-4 w-4 text-muted-foreground sm:h-5 sm:w-5" />
+						</button>
+					)}
 				</div>
 			</div>
 		);
@@ -173,13 +176,15 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 						<Eye className="h-4 w-4" />
 						Voir
 					</button>
-					<button
-						onClick={() => onEdit(capsule)}
-						className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary py-2 text-sm font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90"
-					>
-						<Edit2 className="h-4 w-4" />
-						Modifier
-					</button>
+					{canManage && (
+						<button
+							onClick={() => onEdit(capsule)}
+							className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary py-2 text-sm font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90"
+						>
+							<Edit2 className="h-4 w-4" />
+							Modifier
+						</button>
+					)}
 				</div>
 			</div>
 		</div>

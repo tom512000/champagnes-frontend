@@ -1,18 +1,24 @@
-import { Wine, Plus, BarChart3, Sparkles } from 'lucide-react';
+import { Wine, Plus, BarChart3, Sparkles, LogOut, Crown, UserCircle } from 'lucide-react';
 import { Button } from './button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
 
 interface HeaderProps {
     onAddCapsule: () => void;
     activeTab: string;
     onTabChange: (tab: string) => void;
+    user: any | null;
+    onLogout: () => void;
+    canAddCapsule: boolean;
 }
 
-export function Header({ onAddCapsule, activeTab, onTabChange }: HeaderProps) {
+export function Header({ onAddCapsule, activeTab, onTabChange, user, onLogout, canAddCapsule }: HeaderProps) {
     const tabs = [
         { id: 'collection', label: 'Ma Collection', icon: Wine },
         { id: 'stats', label: 'Statistiques', icon: BarChart3 },
         { id: 'showcase', label: 'Vitrine', icon: Sparkles },
     ];
+
+    const isAdmin = user?.role === 'admin';
 
     return (
         <header className="sticky top-0 z-50 border-b border-border bg-card/80 backdrop-blur-xl">
@@ -50,14 +56,55 @@ export function Header({ onAddCapsule, activeTab, onTabChange }: HeaderProps) {
                         ))}
                     </nav>
 
-                    {/* Add Button */}
-                    <Button
-                        onClick={onAddCapsule}
-                        className="group gap-2 bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-300 hover:shadow-xl hover:shadow-primary/30"
-                    >
-                        <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
-                        <span className="hidden sm:inline">Ajouter</span>
-                    </Button>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        {/* Add Button - Only for admins */}
+                        {canAddCapsule && (
+                            <Button
+                                onClick={onAddCapsule}
+                                className="group gap-2 bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-300 hover:shadow-xl hover:shadow-primary/30"
+                            >
+                                <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
+                                <span className="hidden sm:inline">Ajouter</span>
+                            </Button>
+                        )}
+
+                        {/* User Menu */}
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    className="gap-2 border-2 border-border hover:border-primary/50 hover:bg-primary/5"
+                                >
+                                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
+                                        {isAdmin ? (
+                                            <Crown className="h-3.5 w-3.5 text-primary" />
+                                        ) : (
+                                            <UserCircle className="h-3.5 w-3.5 text-muted-foreground" />
+                                        )}
+                                    </div>
+                                    <span className="hidden text-sm font-medium sm:inline">
+                                        {user?.name || 'Utilisateur'}
+                                    </span>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                                <div className="px-2 py-1.5">
+                                    <p className="text-sm font-medium">{user?.name}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {isAdmin ? 'Administrateur' : 'Invite'}
+                                    </p>
+                                </div>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    onClick={onLogout}
+                                    className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                                >
+                                    <LogOut className="mr-2 h-4 w-4" />
+                                    Se deconnecter
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
                 </div>
 
                 {/* Navigation - Mobile */}

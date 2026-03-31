@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dispatch } from 'redux';
 import { Header } from './components/ui/header';
+import { LoginPage } from './pages/login-page';
 import { CapsuleCard } from './components/capsule/capsule-card';
 import { CapsuleFilters } from './components/capsule/capsule-filters';
 import { CapsuleModal } from './components/capsule/capsule-modal';
@@ -23,10 +24,12 @@ import { getInscriptions, inscriptionSelector, createInscription } from './store
 import { getLieux, lieuSelector, createLieu } from './store/slices/lieu-slice';
 import { getCapsuleItems, createCapsuleItem, updateCapsuleItem, deleteCapsuleItem } from './store/slices/capsule-item-slice';
 import { getCapsules, capsuleSelector, createCapsule, updateCapsule, deleteCapsule } from './store/slices/capsule-slice';
+import { authSelector, hasPermission, logout } from './store/slices/auth-slice';
 import './App.css';
 
 export default function App() {
     const dispatch = useDispatch<Dispatch>();
+    const auth = useSelector(authSelector);
     const { producteurs } = useSelector(producteurSelector);
     const { couleurs } = useSelector(couleurSelector);
     const { matieres } = useSelector(matiereSelector);
@@ -74,8 +77,16 @@ export default function App() {
     const [selectedCapsuleIdForItem, setSelectedCapsuleIdForItem] = useState<number | null>(null);
     const [editingCapsuleItem, setEditingCapsuleItem] = useState<any | null>(null);
 
+    const isAdmin = auth.user?.role === 'admin';
+    const canManageCapsules = auth.isAuthenticated
+        && (isAdmin || hasPermission(auth.permissions, 'capsule:write') || hasPermission(auth.permissions, 'capsule:create') || hasPermission(auth.permissions, 'capsule:update'));
+    const canManageCapsuleItems = auth.isAuthenticated
+        && (isAdmin || hasPermission(auth.permissions, 'capsule_item:write') || hasPermission(auth.permissions, 'capsule_item:create') || canManageCapsules);
+
     // Initial load
     useEffect(() => {
+        if (!auth.isAuthenticated) return;
+
         dispatch(getTailles());
         dispatch(getProducteurs());
         dispatch(getEtats());
@@ -88,7 +99,7 @@ export default function App() {
 
         // Load first page of capsules
         dispatch(getCapsules({ page: 1, orderBy: 'producer' } as any));
-    }, [dispatch]);
+    }, [dispatch, auth.isAuthenticated]);
 
     // Fetch capsules when filters or page changes
     const handleFiltersChange = (newFilters: FilterState) => {
@@ -172,11 +183,13 @@ export default function App() {
 
     // Handlers
     const handleAddCapsule = () => {
+        if (!canManageCapsules) return;
         setEditingCapsule(null);
         setIsModalOpen(true);
     };
 
     const handleEditCapsule = (capsule: APICapsule) => {
+        if (!canManageCapsules) return;
         setEditingCapsule(capsule);
         setIsModalOpen(true);
     };
@@ -187,6 +200,8 @@ export default function App() {
     };
 
     const handleSaveCapsule = async (payload: any) => {
+        if (!canManageCapsules) return;
+
         if (editingCapsule) {
             await dispatch(updateCapsule({
                 key: editingCapsule.id,
@@ -205,6 +220,8 @@ export default function App() {
         payload: any,
         refreshAction: any,
     ): Promise<any | null> => {
+        if (!canManageCapsules) return null;
+
         const action: any = await dispatch(actionCreator(payload));
 
         if (action?.meta?.requestStatus !== 'fulfilled') {
@@ -264,6 +281,7 @@ export default function App() {
     );
 
     const handleDeleteCapsule = async (capsuleId: number) => {
+        if (!canManageCapsules) return;
         await dispatch(deleteCapsule({ key: String(capsuleId) }));
 
         if (viewingCapsule?.id === capsuleId) {
@@ -280,12 +298,14 @@ export default function App() {
     };
 
     const handleCreateCapsuleItem = (capsule: APICapsule) => {
+        if (!canManageCapsuleItems) return;
         setSelectedCapsuleIdForItem(capsule.id);
         setEditingCapsuleItem(null);
         setIsItemModalOpen(true);
     };
 
     const handleEditCapsuleItem = (capsule: APICapsule, item: CapsuleItem) => {
+        if (!canManageCapsuleItems) return;
         setSelectedCapsuleIdForItem(capsule.id);
         setEditingCapsuleItem({
             ...item,
@@ -352,6 +372,7 @@ export default function App() {
     };
 
     const handleSaveCapsuleItem = async (payload: any, itemId?: number) => {
+        if (!canManageCapsuleItems) return;
         const capsuleId = selectedCapsuleIdForItem;
 
         if (itemId) {
@@ -380,6 +401,7 @@ export default function App() {
     };
 
     const handleDeleteCapsuleItem = async (itemId: number) => {
+        if (!canManageCapsuleItems) return;
         const capsuleId = selectedCapsuleIdForItem;
         await dispatch(deleteCapsuleItem(itemId));
 
@@ -394,6 +416,7 @@ export default function App() {
     };
 
     const handleToggleFavorite = async (capsuleId: number) => {
+        if (!canManageCapsules) return;
         const capsuleFromList = capsules.find((capsule) => capsule.id === capsuleId);
         const capsuleFromDetail = viewingCapsule?.id === capsuleId ? viewingCapsule : null;
         const capsuleFromEdit = editingCapsule?.id === capsuleId ? editingCapsule : null;
@@ -505,12 +528,29 @@ export default function App() {
         );
     };
 
+    const handleLogout = () => {
+        dispatch(logout() as any);
+        setIsModalOpen(false);
+        setIsDetailOpen(false);
+        setIsItemModalOpen(false);
+        setEditingCapsule(null);
+        setViewingCapsule(null);
+        setEditingCapsuleItem(null);
+    };
+
+    if (!auth.isAuthenticated) {
+        return <LoginPage />;
+    }
+
     return (
         <div className="min-h-screen bg-background">
             <Header
                 onAddCapsule={handleAddCapsule}
                 activeTab={activeTab}
                 onTabChange={setActiveTab}
+                user={auth.user}
+                onLogout={handleLogout}
+                canAddCapsule={canManageCapsules}
             />
 
             <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -555,7 +595,7 @@ export default function App() {
                                 <EmptyContent>
                                     <Button
                                         onClick={
-                                            totalItems === 0
+                                            totalItems === 0 && canManageCapsules
                                                 ? handleAddCapsule
                                                 : () => {
                                                     setFilters({
@@ -576,7 +616,7 @@ export default function App() {
                                                 }
                                         }
                                     >
-                                        {totalItems === 0 ? "Ajouter ma premiere capsule" : "Effacer les filtres"}
+                                        {totalItems === 0 && canManageCapsules ? "Ajouter ma premiere capsule" : "Effacer les filtres"}
                                     </Button>
                                 </EmptyContent>
                             </Empty>
@@ -591,6 +631,7 @@ export default function App() {
                                             onView={handleViewCapsule}
                                             onToggleFavorite={handleToggleFavorite}
                                             viewMode="grid"
+                                            canManage={canManageCapsules}
                                         />
                                     ))}
                                 </div>
@@ -607,6 +648,7 @@ export default function App() {
                                             onView={handleViewCapsule}
                                             onToggleFavorite={handleToggleFavorite}
                                             viewMode="list"
+                                            canManage={canManageCapsules}
                                         />
                                     ))}
                                 </div>
@@ -664,6 +706,7 @@ export default function App() {
                 onToggleFavorite={handleToggleFavorite}
                 onCreateCapsuleItem={handleCreateCapsuleItem}
                 onEditCapsuleItem={handleEditCapsuleItem}
+                canManage={canManageCapsules}
             />
         </div>
     );

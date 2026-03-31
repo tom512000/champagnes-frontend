@@ -30,6 +30,7 @@ interface CapsuleDetailProps {
 	onToggleFavorite: (id: number) => void;
 	onCreateCapsuleItem: (capsule: APICapsule) => void;
 	onEditCapsuleItem: (capsule: APICapsule, item: CapsuleItem) => void;
+	canManage?: boolean;
 }
 
 export function CapsuleDetail({
@@ -40,6 +41,7 @@ export function CapsuleDetail({
 	onToggleFavorite,
 	onCreateCapsuleItem,
 	onEditCapsuleItem,
+	canManage = true,
 }: CapsuleDetailProps) {
 	if (!capsule) return null;
 
@@ -204,14 +206,16 @@ export function CapsuleDetail({
 				<div className="mx-4 space-y-4">
 					<div className="flex items-center justify-between">
 						<h3 className="font-serif text-xl font-bold text-foreground">Détails des Capsules</h3>
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => onCreateCapsuleItem(capsule)}
-							className="font-medium font-poppins cursor-pointer"
-						>
-							Ajouter une capsule
-						</Button>
+						{canManage && (
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() => onCreateCapsuleItem(capsule)}
+								className="font-medium font-poppins cursor-pointer"
+							>
+								Ajouter une capsule
+							</Button>
+						)}
 					</div>
 					{capsule.capsuleItems.map((item, index) => (
 						(() => {
@@ -221,8 +225,10 @@ export function CapsuleDetail({
 							return (
 								<div
 									key={item.id}
-									onClick={() => onEditCapsuleItem(capsule, item)}
-									className="relative flex flex-col rounded-xl bg-muted p-4 gap-2 cursor-pointer"
+									onClick={() => {
+										if (canManage) onEditCapsuleItem(capsule, item);
+									}}
+									className={`relative flex flex-col rounded-xl bg-muted p-4 gap-2 ${canManage ? 'cursor-pointer' : ''}`}
 								>
 									{item.prixEstime && (
 										<div className="absolute right-3 top-3 z-10">
@@ -264,16 +270,18 @@ export function CapsuleDetail({
 					</Button>
 
 					{/* Edit Button */}
-					<Button
-						onClick={() => {
-							onOpenChange(false);
-							onEdit(capsule);
-						}}
-						className="w-full gap-2 font-medium font-poppins cursor-pointer"
-					>
-						<Edit2 className="h-4 w-4" />
-						Modifier cette capsule
-					</Button>
+					{canManage && (
+						<Button
+							onClick={() => {
+								onOpenChange(false);
+								onEdit(capsule);
+							}}
+							className="w-full gap-2 font-medium font-poppins cursor-pointer"
+						>
+							<Edit2 className="h-4 w-4" />
+							Modifier cette capsule
+						</Button>
+					)}
 				</div>
 			</SheetContent>
 		</Sheet>
