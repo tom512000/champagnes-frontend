@@ -68,7 +68,13 @@ export function CapsuleModal({
 		return [];
 	};
 
-	const producteurOptions = useMemo(() => toOptions(producteurs), [producteurs]);
+	const producteurOptions = useMemo(() => {
+		const options = toOptions(producteurs);
+		if (!capsule?.producteur?.['@id']) return options;
+
+		const alreadyPresent = options.some((item: any) => item['@id'] === capsule.producteur['@id']);
+		return alreadyPresent ? options : [capsule.producteur, ...options];
+	}, [producteurs, capsule]);
 	const couleurOptions = useMemo(() => toOptions(couleurs), [couleurs]);
 	const matiereOptions = useMemo(() => toOptions(matieres), [matieres]);
 	const tailleOptions = useMemo(() => toOptions(tailles), [tailles]);
@@ -82,13 +88,18 @@ export function CapsuleModal({
 
 	const lieuOptions = useMemo(() => {
 		if (!selectedProducteur) return [];
-		if (Array.isArray(selectedProducteur.lieux)) return selectedProducteur.lieux;
-		if (Array.isArray(selectedProducteur.lieu)) return selectedProducteur.lieu;
+
+		let options: any[] = [];
+		if (Array.isArray(selectedProducteur.lieux)) options = selectedProducteur.lieux;
+		if (Array.isArray(selectedProducteur.lieu)) options = selectedProducteur.lieu;
 		if (selectedProducteur.lieux?.member && Array.isArray(selectedProducteur.lieux.member)) {
-			return selectedProducteur.lieux.member;
+			options = selectedProducteur.lieux.member;
 		}
-		return [];
-	}, [selectedProducteur]);
+
+		if (!capsule?.lieu?.['@id']) return options;
+		const alreadyPresent = options.some((item: any) => item['@id'] === capsule.lieu['@id']);
+		return alreadyPresent ? options : [capsule.lieu, ...options];
+	}, [selectedProducteur, capsule]);
 
 	useEffect(() => {
 		if (capsule) {
@@ -131,7 +142,7 @@ export function CapsuleModal({
 	}, [open, capsule, matiereOptions, tailleOptions]);
 
 	useEffect(() => {
-		if (!open || !formData.producteur) return;
+		if (!open || !formData.producteur || capsule) return;
 
 		const currentLieuStillValid = lieuOptions.some((item: any) => item['@id'] === formData.lieu);
 		if (currentLieuStillValid) return;
@@ -164,15 +175,15 @@ export function CapsuleModal({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+			<DialogContent className="flex max-h-[90vh] max-w-3xl flex-col overflow-hidden">
 				<DialogHeader>
 					<DialogTitle className="font-serif text-2xl">
 						{isEditing ? 'Modifier la capsule' : 'Nouvelle capsule'}
 					</DialogTitle>
 				</DialogHeader>
 
-				<form onSubmit={handleSubmit} className="mt-4 space-y-6">
-					<FieldGroup>
+				<form onSubmit={handleSubmit} className="mt-4 flex min-h-0 flex-1 flex-col">
+					<FieldGroup className="min-h-0 flex-1 overflow-y-auto pr-1 pb-3">
 						<div className="grid gap-4 sm:grid-cols-2">
 							<Field>
 								<FieldLabel htmlFor="producteur" className="font-medium font-poppins">Producteur</FieldLabel>
@@ -333,7 +344,7 @@ export function CapsuleModal({
 						</div>
 					</FieldGroup>
 
-					<div className="flex justify-end gap-3 sm:ml-auto">
+					<div className="mt-6 flex justify-end gap-3 sm:ml-auto">
 						<Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="font-medium font-poppins cursor-pointer">
 							Annuler
 						</Button>
