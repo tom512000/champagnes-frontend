@@ -363,7 +363,7 @@ export function CapsuleFilters({
 
                                 {/* Decorations */}
                                 <div className="space-y-3">
-                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Decorations</Label>
+                                    <Label className="font-normal font-poppins text-sm text-muted-foreground">Décorations</Label>
                                     <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                                         {decorations.map((decoration) => (
                                             <div key={decoration} className="flex items-center gap-2">
@@ -460,7 +460,7 @@ export function CapsuleFilters({
 
                 {filters.search && (
                     <Badge variant="secondary" className="gap-1">
-                        Recherche: {filters.search}
+                        Recherche : {filters.search}
                         <button onClick={() => onFiltersChange({ ...filters, search: '' })}>
                             <X className="h-3 w-3" />
                         </button>
@@ -476,7 +476,7 @@ export function CapsuleFilters({
                 )}
                 {filters.minRating > 0 && (
                     <Badge variant="secondary" className="gap-1">
-                        {filters.minRating}+ etoiles
+                        {filters.minRating}+ étoiles
                         <button onClick={() => onFiltersChange({ ...filters, minRating: 0 })}>
                             <X className="h-3 w-3" />
                         </button>
@@ -499,7 +499,7 @@ export function CapsuleFilters({
                 ))}
                 {filters.couleurs.map((couleur: string) => (
                     <Badge key={couleur} variant="secondary" className="gap-1">
-                        Couleur: {couleur}
+                        Couleur : {couleur}
                         <button
                             onClick={() =>
                                 onFiltersChange({
@@ -514,7 +514,7 @@ export function CapsuleFilters({
                 ))}
                 {filters.matieres.map((matiere: string) => (
                     <Badge key={matiere} variant="secondary" className="gap-1">
-                        Matiere: {matiere}
+                        Matière : {matiere}
                         <button onClick={() => onFiltersChange({ ...filters, matieres: filters.matieres.filter((m: string) => m !== matiere) })}>
                             <X className="h-3 w-3" />
                         </button>
@@ -522,7 +522,7 @@ export function CapsuleFilters({
                 ))}
                 {filters.tailles.map((taille: string) => (
                     <Badge key={taille} variant="secondary" className="gap-1">
-                        Taille: {taille}
+                        Taille : {taille}
                         <button onClick={() => onFiltersChange({ ...filters, tailles: filters.tailles.filter((t: string) => t !== taille) })}>
                             <X className="h-3 w-3" />
                         </button>
@@ -530,7 +530,7 @@ export function CapsuleFilters({
                 ))}
                 {filters.etats.map((etat: string) => (
                     <Badge key={etat} variant="secondary" className="gap-1">
-                        Etat: {etat}
+                        État : {etat}
                         <button onClick={() => onFiltersChange({ ...filters, etats: filters.etats.filter((e: string) => e !== etat) })}>
                             <X className="h-3 w-3" />
                         </button>
@@ -538,7 +538,7 @@ export function CapsuleFilters({
                 ))}
                 {filters.decorations.map((decoration: string) => (
                     <Badge key={decoration} variant="secondary" className="gap-1">
-                        Decoration: {decoration}
+                        Décoration : {decoration}
                         <button onClick={() => onFiltersChange({ ...filters, decorations: filters.decorations.filter((d: string) => d !== decoration) })}>
                             <X className="h-3 w-3" />
                         </button>
@@ -546,7 +546,7 @@ export function CapsuleFilters({
                 ))}
                 {filters.inscriptions.map((inscription: string) => (
                     <Badge key={inscription} variant="secondary" className="gap-1">
-                        Inscription: {inscription}
+                        Inscription : {inscription}
                         <button onClick={() => onFiltersChange({ ...filters, inscriptions: filters.inscriptions.filter((i: string) => i !== inscription) })}>
                             <X className="h-3 w-3" />
                         </button>
@@ -554,7 +554,7 @@ export function CapsuleFilters({
                 ))}
                 {filters.lieux.map((lieu: string) => (
                     <Badge key={lieu} variant="secondary" className="gap-1">
-                        Lieu: {lieu}
+                        Lieu : {lieu}
                         <button onClick={() => onFiltersChange({ ...filters, lieux: filters.lieux.filter((l: string) => l !== lieu) })}>
                             <X className="h-3 w-3" />
                         </button>

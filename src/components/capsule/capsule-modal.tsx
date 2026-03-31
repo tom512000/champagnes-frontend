@@ -553,7 +553,7 @@ export function CapsuleModal({
 							<div className="grid gap-4 sm:grid-cols-2">
 								<Field>
 									<div className="mb-2 flex items-center justify-between gap-2">
-										<FieldLabel htmlFor="matiere" className="font-medium font-poppins">Matiere</FieldLabel>
+										<FieldLabel htmlFor="matiere" className="font-medium font-poppins">Matière</FieldLabel>
 										<Button
 											type="button"
 											variant="ghost"
@@ -642,7 +642,7 @@ export function CapsuleModal({
 							<div className="grid gap-4 sm:grid-cols-2">
 								<Field>
 									<div className="mb-2 flex items-center justify-between gap-2">
-										<FieldLabel className="font-medium font-poppins">Decorations</FieldLabel>
+										<FieldLabel className="font-medium font-poppins">Décorations</FieldLabel>
 										<Button
 											type="button"
 											variant="ghost"
@@ -733,7 +733,12 @@ export function CapsuleModal({
 								)}
 							</div>
 							<div className="flex gap-3">
-								<Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="font-medium font-poppins cursor-pointer">
+								<Button
+									type="button"
+									variant="outline"
+									onClick={() => onOpenChange(false)}
+									className="font-medium font-poppins cursor-pointer"
+								>
 									Annuler
 								</Button>
 								<Button type="submit" className="font-medium font-poppins cursor-pointer">

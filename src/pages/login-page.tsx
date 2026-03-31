@@ -7,6 +7,7 @@ import { Field, FieldLabel, FieldError, FieldGroup, FieldSeparator } from '../co
 import { Wine, Sparkles, Eye, EyeOff, Crown, UserCircle, Lock, Mail } from 'lucide-react';
 import { cn } from '../utils/functions';
 import { authSelector, continueAsGuest, loginUser } from '../store/slices/auth-slice';
+import { toast } from '../hooks/use-toast';
 
 export function LoginPage() {
     const dispatch: any = useDispatch();
@@ -24,16 +25,40 @@ export function LoginPage() {
 
         const action = await dispatch(loginUser({ email, password }));
         if (action?.meta?.requestStatus !== 'fulfilled') {
-            setError(action?.payload || 'Identifiants invalides.');
+            const message = action?.payload || 'Identifiants invalides.';
+            setError(message);
+            toast({
+                title: 'Connexion impossible',
+                description: message,
+                variant: 'destructive',
+            });
+            return;
         }
+
+        toast({
+            title: 'Connexion réussie',
+            description: 'Bienvenue dans votre collection.',
+        });
     };
 
     const handleGuestLogin = async () => {
         setError('');
         const action = await dispatch(continueAsGuest());
         if (action?.meta?.requestStatus !== 'fulfilled') {
-            setError('Impossible de continuer en mode invité.');
+            const message = 'Impossible de continuer en mode invité.';
+            setError(message);
+            toast({
+                title: 'Mode invité indisponible',
+                description: message,
+                variant: 'destructive',
+            });
+            return;
         }
+
+        toast({
+            title: 'Mode invité activé',
+            description: 'Vous pouvez consulter la collection.',
+        });
     };
 
     return (

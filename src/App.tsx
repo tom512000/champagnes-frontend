@@ -25,6 +25,7 @@ import { getLieux, lieuSelector, createLieu } from './store/slices/lieu-slice';
 import { getCapsuleItems, createCapsuleItem, updateCapsuleItem, deleteCapsuleItem } from './store/slices/capsule-item-slice';
 import { getCapsules, capsuleSelector, createCapsule, updateCapsule, deleteCapsule } from './store/slices/capsule-slice';
 import { authSelector, hasPermission, logout } from './store/slices/auth-slice';
+import { toast } from './hooks/use-toast';
 import './App.css';
 
 export default function App() {
@@ -82,6 +83,12 @@ export default function App() {
         && (isAdmin || hasPermission(auth.permissions, 'capsule:write') || hasPermission(auth.permissions, 'capsule:create') || hasPermission(auth.permissions, 'capsule:update'));
     const canManageCapsuleItems = auth.isAuthenticated
         && (isAdmin || hasPermission(auth.permissions, 'capsule_item:write') || hasPermission(auth.permissions, 'capsule_item:create') || canManageCapsules);
+
+    const getActionError = (action: any, fallback: string) => (
+        action?.payload
+        || action?.error?.message
+        || fallback
+    );
 
     // Initial load
     useEffect(() => {
@@ -202,13 +209,42 @@ export default function App() {
     const handleSaveCapsule = async (payload: any) => {
         if (!canManageCapsules) return;
 
+        let action: any;
         if (editingCapsule) {
-            await dispatch(updateCapsule({
+            action = await dispatch(updateCapsule({
                 key: editingCapsule.id,
                 formData: payload,
             }));
+
+            if (action?.meta?.requestStatus === 'fulfilled') {
+                toast({
+                    title: 'Capsule modifiée',
+                    description: 'La capsule a bien été mise à jour.',
+                });
+            } else {
+                toast({
+                    title: 'Modification impossible',
+                    description: getActionError(action, 'La capsule n\'a pas pu être modifiée.'),
+                    variant: 'destructive',
+                });
+                return;
+            }
         } else {
-            await dispatch(createCapsule(payload));
+            action = await dispatch(createCapsule(payload));
+
+            if (action?.meta?.requestStatus === 'fulfilled') {
+                toast({
+                    title: 'Capsule créée',
+                    description: 'La capsule a bien été ajoutée à la collection.',
+                });
+            } else {
+                toast({
+                    title: 'Création impossible',
+                    description: getActionError(action, 'La capsule n\'a pas pu être créée.'),
+                    variant: 'destructive',
+                });
+                return;
+            }
         }
 
         handlePageChange(currentPage);
@@ -219,21 +255,33 @@ export default function App() {
         actionCreator: any,
         payload: any,
         refreshAction: any,
+        successMessage: string,
+        errorMessage: string,
     ): Promise<any | null> => {
         if (!canManageCapsules) return null;
 
         const action: any = await dispatch(actionCreator(payload));
 
         if (action?.meta?.requestStatus !== 'fulfilled') {
+            toast({
+                title: 'Action impossible',
+                description: getActionError(action, errorMessage),
+                variant: 'destructive',
+            });
             return null;
         }
+
+        toast({
+            title: 'Succès',
+            description: successMessage,
+        });
 
         await dispatch(refreshAction());
         return action.payload || null;
     };
 
     const handleCreateProducteur = async (nom: string) => (
-        createAndRefresh(createProducteur, { nom }, getProducteurs)
+        createAndRefresh(createProducteur, { nom }, getProducteurs, 'Producteur créé.', 'Le producteur n\'a pas pu être créé.')
     );
 
     const handleCreateLieu = async ({
@@ -251,11 +299,11 @@ export default function App() {
             payload.producteurs = [producteurId];
         }
 
-        return createAndRefresh(createLieu, payload, getLieux);
+        return createAndRefresh(createLieu, payload, getLieux, 'Lieu créé.', 'Le lieu n\'a pas pu être créé.');
     };
 
     const handleCreateMatiere = async (nom: string) => (
-        createAndRefresh(createMatiere, { nom }, getMatieres)
+        createAndRefresh(createMatiere, { nom }, getMatieres, 'Matière créée.', 'La matière n\'a pas pu être créée.')
     );
 
     const handleCreateTaille = async ({
@@ -265,24 +313,38 @@ export default function App() {
         libelle: string;
         diametreMm: number;
     }) => (
-        createAndRefresh(createTaille, { libelle, diametreMm }, getTailles)
+        createAndRefresh(createTaille, { libelle, diametreMm }, getTailles, 'Taille créée.', 'La taille n\'a pas pu être créée.')
     );
 
     const handleCreateCouleur = async (nom: string) => (
-        createAndRefresh(createCouleur, { nom }, getCouleurs)
+        createAndRefresh(createCouleur, { nom }, getCouleurs, 'Couleur créée.', 'La couleur n\'a pas pu être créée.')
     );
 
     const handleCreateDecoration = async (nom: string) => (
-        createAndRefresh(createDecoration, { nom }, getDecorations)
+        createAndRefresh(createDecoration, { nom }, getDecorations, 'Décoration créée.', 'La décoration n\'a pas pu être créée.')
     );
 
     const handleCreateInscription = async (nom: string) => (
-        createAndRefresh(createInscription, { nom }, getInscriptions)
+        createAndRefresh(createInscription, { nom }, getInscriptions, 'Inscription créée.', 'L\'inscription n\'a pas pu être créée.')
     );
 
     const handleDeleteCapsule = async (capsuleId: number) => {
         if (!canManageCapsules) return;
-        await dispatch(deleteCapsule({ key: String(capsuleId) }));
+        const action: any = await dispatch(deleteCapsule({ key: String(capsuleId) }));
+
+        if (action?.meta?.requestStatus !== 'fulfilled') {
+            toast({
+                title: 'Suppression impossible',
+                description: getActionError(action, 'La capsule n\'a pas pu être supprimée.'),
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        toast({
+            title: 'Capsule supprimée',
+            description: 'La capsule a été supprimée.',
+        });
 
         if (viewingCapsule?.id === capsuleId) {
             setViewingCapsule(null);
@@ -381,6 +443,20 @@ export default function App() {
                 formData: payload,
             }));
 
+            if (action?.meta?.requestStatus !== 'fulfilled') {
+                toast({
+                    title: 'Modification impossible',
+                    description: getActionError(action, 'La capsule n\'a pas pu être modifiée.'),
+                    variant: 'destructive',
+                });
+                return;
+            }
+
+            toast({
+                title: 'Capsule modifiée',
+                description: 'La capsule a bien été mise à jour.',
+            });
+
             const updatedItem = action?.payload as CapsuleItem | undefined;
             if (updatedItem && capsuleId) {
                 setViewingCapsule((prev) => patchCapsuleItemLocally(prev, capsuleId, updatedItem, 'update'));
@@ -388,6 +464,21 @@ export default function App() {
             }
         } else {
             const action = await dispatch(createCapsuleItem(payload));
+
+            if (action?.meta?.requestStatus !== 'fulfilled') {
+                toast({
+                    title: 'Création impossible',
+                    description: getActionError(action, 'La capsule n\'a pas pu être ajoutée.'),
+                    variant: 'destructive',
+                });
+                return;
+            }
+
+            toast({
+                title: 'Capsule ajoutée',
+                description: 'La capsule a bien été ajoutée.',
+            });
+
             const createdItem = action?.payload as CapsuleItem | undefined;
             if (createdItem && capsuleId) {
                 setViewingCapsule((prev) => patchCapsuleItemLocally(prev, capsuleId, createdItem, 'create'));
@@ -403,7 +494,21 @@ export default function App() {
     const handleDeleteCapsuleItem = async (itemId: number) => {
         if (!canManageCapsuleItems) return;
         const capsuleId = selectedCapsuleIdForItem;
-        await dispatch(deleteCapsuleItem(itemId));
+        const action: any = await dispatch(deleteCapsuleItem(itemId));
+
+        if (action?.meta?.requestStatus !== 'fulfilled') {
+            toast({
+                title: 'Suppression impossible',
+                description: getActionError(action, 'La capsule n\'a pas pu être supprimée.'),
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        toast({
+            title: 'Capsule supprimée',
+            description: 'La capsule a été supprimée.',
+        });
 
         if (capsuleId) {
             setViewingCapsule((prev) => removeCapsuleItemLocally(prev, capsuleId, itemId));
@@ -429,10 +534,19 @@ export default function App() {
             isFavorite: nextIsFavorite,
         };
 
-        await dispatch(updateCapsule({
+        const action: any = await dispatch(updateCapsule({
             key: capsuleId,
             formData,
         }));
+
+        if (action?.meta?.requestStatus !== 'fulfilled') {
+            toast({
+                title: 'Action impossible',
+                description: getActionError(action, 'Le favori n\'a pas pu être mis à jour.'),
+                variant: 'destructive',
+            });
+            return;
+        }
 
         if (viewingCapsule?.id === capsuleId) {
             setViewingCapsule({
