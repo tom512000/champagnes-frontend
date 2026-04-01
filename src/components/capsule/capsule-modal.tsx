@@ -47,6 +47,8 @@ interface CapsuleModalProps {
 
 type AddAttributeType = 'producteur' | 'lieu' | 'matiere' | 'taille' | 'couleur' | 'decoration' | 'inscription';
 
+const MAX_IMAGE_SIZE_BYTES = 20 * 1024 * 1024;
+
 export function CapsuleModal({
 	open,
 	onOpenChange,
@@ -85,6 +87,7 @@ export function CapsuleModal({
 	});
 
 	const [creationError, setCreationError] = useState('');
+	const [imageError, setImageError] = useState('');
 	const [creatingState, setCreatingState] = useState<Record<string, boolean>>({});
 	const [addModalType, setAddModalType] = useState<AddAttributeType | null>(null);
 	const [addModalValues, setAddModalValues] = useState({
@@ -246,6 +249,7 @@ export function CapsuleModal({
 		if (!open) return;
 
 		setCreationError('');
+		setImageError('');
 		setCreatingState({});
 		setAddModalType(null);
 		setAddModalValues({
@@ -463,6 +467,11 @@ export function CapsuleModal({
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
 
+		if (formData.imageFile && formData.imageFile.size > MAX_IMAGE_SIZE_BYTES) {
+			setImageError('L\'image doit faire 20 Mo maximum.');
+			return;
+		}
+
 		const payload: any = {
 			producteur: formData.producteur,
 			couleurs: formData.couleurs,
@@ -529,6 +538,18 @@ export function CapsuleModal({
 										accept="image/*"
 										onChange={(e) => {
 											const file = e.target.files?.[0] || null;
+											if (file && file.size > MAX_IMAGE_SIZE_BYTES) {
+												setImageError('L\'image doit faire 20 Mo maximum.');
+												setFormData((prev: any) => ({
+													...prev,
+													imageFile: null,
+													removeImage: false,
+												}));
+												e.target.value = '';
+												return;
+											}
+
+											setImageError('');
 											setFormData((prev: any) => ({
 												...prev,
 												imageFile: file,
@@ -537,6 +558,11 @@ export function CapsuleModal({
 										}}
 										className="font-light font-poppins"
 									/>
+									{imageError && (
+										<p className="mt-2 text-xs text-destructive font-poppins">
+											{imageError}
+										</p>
+									)}
 									{formData.imageFile && (
 										<p className="mt-2 text-xs text-muted-foreground font-poppins">
 											Nouveau fichier: {formData.imageFile.name}
