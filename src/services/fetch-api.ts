@@ -1,7 +1,6 @@
 import history from '../history';
 
-// const apiUrl = import.meta.env.BACKEND_URL;
-const backendUrl = 'http://localhost:8000/api';
+const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 function readPermissionsFromStorage(): string | null {
     try {
