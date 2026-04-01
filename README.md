@@ -1,69 +1,89 @@
-# React + TypeScript + Vite
+# Champagnes Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application frontend React + TypeScript + Vite.
 
-Currently, two official plugins are available:
+## Prerequis
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Node.js 20+
+- Docker + Docker Compose
 
-## Expanding the ESLint configuration
+## Lancement local sans Docker
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Docker via Makefile (dev et prod)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Le projet est configure avec:
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- `docker-compose.yml` pour le developpement (Vite + hot reload)
+- `docker-compose.prod.yml` pour la production (build Vite + Nginx)
+
+### Commandes principales
+
+```bash
+make help
 ```
+
+### Developpement (hot reload, port 5173)
+
+```bash
+make dev-build
+```
+
+Acces: `http://localhost:5173`
+
+Logs dev:
+
+```bash
+make dev-logs
+```
+
+Shell dev:
+
+```bash
+make dev-shell
+```
+
+### Production
+
+```bash
+make prod-build
+```
+
+Acces: `http://localhost:8080`
+
+Logs prod:
+
+```bash
+make prod-logs
+```
+
+Shell prod:
+
+```bash
+make prod-shell
+```
+
+Arret prod:
+
+```bash
+make prod-down
+```
+
+Arreter dev + prod:
+
+```bash
+make down-all
+```
+
+## Details techniques Docker
+
+- `Dockerfile` multi-stage:
+    - `dev`: lance Vite
+    - `build`: genere `dist`
+    - `prod`: sert `dist` avec Nginx
+- `nginx.conf`: fallback SPA (`try_files ... /index.html`)
+- `.dockerignore`: reduit le contexte de build
