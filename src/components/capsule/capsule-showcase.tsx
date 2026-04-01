@@ -162,7 +162,7 @@ export function CapsuleShowcase({ capsules, onView }: CapsuleShowcaseProps) {
 			<div className="relative mx-auto max-w-4xl">
 				{/* Background decoration */}
 				<div className="absolute inset-0 flex items-center justify-center">
-					<div className="h-[300px] w-[300px] rounded-full bg-primary/5 blur-3xl sm:h-[400px] sm:w-[400px]" />
+					<div className="h-75 w-75 rounded-full bg-primary/5 blur-3xl sm:h-100 sm:w-100" />
 				</div>
 
 				{/* Main display */}
