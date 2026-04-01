@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Heart, Star, Sparkles, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, Sparkles, Pause, Play } from 'lucide-react';
 import { APICapsule } from '../../utils/types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import { getImageUrl } from '../../utils/functions/get-image-url';
 
 interface CapsuleShowcaseProps {
 	capsules: APICapsule[];
@@ -54,7 +55,7 @@ function getPatternStyle(capsule: APICapsule): string {
 }
 
 function CapsuleDisplay({ capsule, isActive }: { capsule: APICapsule; isActive: boolean }) {
-	const imagePath = capsule.image ? `/assets/capsules/${capsule.image}` : '';
+	const imagePath = capsule.image ? getImageUrl(capsule.image) : '';
 
 	return (
 		<div
@@ -62,7 +63,7 @@ function CapsuleDisplay({ capsule, isActive }: { capsule: APICapsule; isActive: 
 				}`}
 		>
 			<div
-				className="relative h-48 w-48 rounded-full shadow-2xl ring-4 ring-primary/30 sm:h-64 sm:w-64 md:h-80 md:w-80 overflow-hidden"
+				className="relative h-48 w-48 overflow-hidden rounded-full shadow-2xl ring-4 ring-primary/30 sm:h-64 sm:w-64 md:h-80 md:w-80"
 			>
 				{imagePath ? (
 					<img
@@ -73,14 +74,15 @@ function CapsuleDisplay({ capsule, isActive }: { capsule: APICapsule; isActive: 
 				) : (
 					<div className="w-full h-full" style={{ background: getPatternStyle(capsule) }} />
 				)}
+				<div className="absolute left-3 top-3 z-10">
+					<Badge className="text-xs shadow-lg bg-primary/90">
+						{capsule.capsuleItems.length} capsule{capsule.capsuleItems.length > 1 ? 's' : ''}
+					</Badge>
+				</div>
 				{/* Animated shine */}
 				<div className="absolute inset-0 animate-pulse rounded-full bg-linear-to-br from-white/40 via-transparent to-transparent" />
 				{/* Inner ring */}
 				<div className="absolute inset-4 rounded-full border-2 border-white/30 sm:inset-6" />
-				{/* Center emblem */}
-				<div className="absolute inset-0 flex items-center justify-center">
-					<div className="h-12 w-12 rounded-full bg-white/25 backdrop-blur-sm sm:h-16 sm:w-16 md:h-20 md:w-20" />
-				</div>
 				{/* Favorite indicator */}
 				{capsule.isFavorite && (
 					<div className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-card shadow-lg sm:h-10 sm:w-10">
@@ -97,16 +99,7 @@ export function CapsuleShowcase({ capsules, onView }: CapsuleShowcaseProps) {
 	const [isPlaying, setIsPlaying] = useState(true);
 	const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-	// Featured capsules (favorites first, then by rating)
-	const featuredCapsules = [...capsules]
-		.sort((a, b) => {
-			if (a.isFavorite && !b.isFavorite) return -1;
-			if (!a.isFavorite && b.isFavorite) return 1;
-			const ratingA = a.capsuleItems[0]?.etat?.note || 0;
-			const ratingB = b.capsuleItems[0]?.etat?.note || 0;
-			return ratingB - ratingA;
-		})
-		.slice(0, 10);
+	const featuredCapsules = capsules.slice(0, 10);
 
 	useEffect(() => {
 		if (isPlaying && featuredCapsules.length > 1) {
@@ -122,6 +115,12 @@ export function CapsuleShowcase({ capsules, onView }: CapsuleShowcaseProps) {
 		};
 	}, [isPlaying, featuredCapsules.length]);
 
+	useEffect(() => {
+		if (currentIndex >= featuredCapsules.length) {
+			setCurrentIndex(0);
+		}
+	}, [currentIndex, featuredCapsules.length]);
+
 	const goToPrevious = () => {
 		setCurrentIndex((prev) => (prev - 1 + featuredCapsules.length) % featuredCapsules.length);
 	};
@@ -135,10 +134,10 @@ export function CapsuleShowcase({ capsules, onView }: CapsuleShowcaseProps) {
 			<div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
 				<Sparkles className="h-16 w-16 text-muted-foreground" />
 				<h2 className="mt-4 font-serif text-2xl font-bold text-foreground">
-					Votre Vitrine est Vide
+					Votre vitrine est vide...
 				</h2>
 				<p className="mt-2 text-muted-foreground">
-					Ajoutez des capsules a votre collection pour les voir ici
+					Ajoutez des capsules à votre collection et mettez-les en favorit pour les voir ici !
 				</p>
 			</div>
 		);
@@ -151,10 +150,10 @@ export function CapsuleShowcase({ capsules, onView }: CapsuleShowcaseProps) {
 			{/* Header */}
 			<div className="text-center">
 				<h2 className="font-serif text-3xl font-bold text-foreground">
-					Vitrine de Collection
+					Vitrine des capsules
 				</h2>
 				<p className="mt-2 text-muted-foreground">
-					Vos plus belles pieces en vedette
+					Vos plus belles pièces en vedette
 				</p>
 			</div>
 
@@ -205,30 +204,20 @@ export function CapsuleShowcase({ capsules, onView }: CapsuleShowcaseProps) {
 					</h3>
 					<p className="mt-1 text-lg text-muted-foreground">{currentCapsule.lieu.nom}, {currentCapsule.lieu.pays}</p>
 
-					{/* Rating */}
-					{(() => {
-						const rating = currentCapsule.capsuleItems[0]?.etat?.note || 3;
-						return (
-							<div className="mt-4 flex items-center justify-center gap-1">
-								{[...Array(5)].map((_, i) => (
-									<Star
-										key={i}
-										className={`h-5 w-5 sm:h-6 sm:w-6 ${i < Math.round(rating) ? 'fill-primary text-primary' : 'text-muted'
-											}`}
-									/>
-								))}
-								<span className="ml-2 text-sm font-medium">{rating.toFixed(1)}/5</span>
-							</div>
-						);
-					})()}
-
 					{/* Quick stats */}
 					<div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-						<Badge variant="secondary">{currentCapsule.matiere.nom}</Badge>
-						<Badge variant="outline">{currentCapsule.taille.libelle}</Badge>
-						{currentCapsule.decorations.length > 0 && (
-							<Badge variant="secondary">{currentCapsule.decorations.length} décor</Badge>
-						)}
+						<Badge variant="outline" className="text-xs">
+							{currentCapsule.matiere.nom}
+						</Badge>
+						<Badge variant="outline" className="text-xs">
+							{currentCapsule.taille.libelle}
+						</Badge>
+						<Badge variant="outline" className="text-xs">
+							{currentCapsule.muselet ? 'Avec muselet' : 'Sans muselet'}
+						</Badge>
+						<Badge className="text-xs shadow-lg bg-primary/90">
+							{currentCapsule.capsuleItems.length} capsule{currentCapsule.capsuleItems.length > 1 ? 's' : ''}
+						</Badge>
 					</div>
 				</div>
 

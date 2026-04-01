@@ -23,7 +23,7 @@ import { getDecorations, decorationSelector, createDecoration } from './store/sl
 import { getInscriptions, inscriptionSelector, createInscription } from './store/slices/inscription-slice';
 import { getLieux, lieuSelector, createLieu } from './store/slices/lieu-slice';
 import { getCapsuleItems, createCapsuleItem, updateCapsuleItem, deleteCapsuleItem } from './store/slices/capsule-item-slice';
-import { getCapsules, capsuleSelector, createCapsule, updateCapsule, deleteCapsule, uploadCapsuleImage } from './store/slices/capsule-slice';
+import { getCapsules, getFavoriteCapsules, capsuleSelector, createCapsule, updateCapsule, deleteCapsule, uploadCapsuleImage } from './store/slices/capsule-slice';
 import { authSelector, hasPermission, logout } from './store/slices/auth-slice';
 import { toast } from './hooks/use-toast';
 import './App.css';
@@ -43,6 +43,7 @@ export default function App() {
     // Get capsules from store
     const capsuleState = useSelector(capsuleSelector);
     const capsules: APICapsule[] = capsuleState.capsules || [];
+    const favoriteCapsules: APICapsule[] = capsuleState.favoriteCapsules || [];
     const totalItems = capsuleState.totalItems || 0;
     const currentPage = capsuleState.currentPage || 1;
     const lastPage = capsuleState.lastPage || 1;
@@ -122,6 +123,11 @@ export default function App() {
         // Load first page of capsules
         dispatch(getCapsules({ page: 1, orderBy: 'producer' } as any));
     }, [dispatch, auth.isAuthenticated]);
+
+    useEffect(() => {
+        if (!auth.isAuthenticated || activeTab !== 'showcase') return;
+        dispatch(getFavoriteCapsules({ page: 1 } as any));
+    }, [dispatch, auth.isAuthenticated, activeTab]);
 
     // Fetch capsules when filters or page changes
     const handleFiltersChange = (newFilters: FilterState) => {
@@ -826,7 +832,7 @@ export default function App() {
                 {activeTab === 'stats' && <StatsDashboard />}
 
                 {activeTab === 'showcase' && (
-                    <CapsuleShowcase capsules={capsules} onView={handleViewCapsule} />
+                    <CapsuleShowcase capsules={favoriteCapsules} onView={handleViewCapsule} />
                 )}
             </main>
 

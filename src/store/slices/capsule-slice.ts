@@ -7,6 +7,7 @@ import { CapsuleQueryParams } from '../../utils/types';
 const initialState = {
     capsule: null,
     capsules: [],
+    favoriteCapsules: [],
     totalItems: 0,
     currentPage: 1,
     lastPage: 1,
@@ -127,6 +128,25 @@ export const getCapsules: any = createAsyncThunk(
                 return thunkAPI.rejectWithValue('Aucune capsule trouvée');
             }
 
+            return thunkAPI.rejectWithValue(data.json.message);
+        } catch (e: any) {
+            return thunkAPI.rejectWithValue(e.message || 'Une erreur est survenue');
+        }
+    },
+);
+
+export const getFavoriteCapsules: any = createAsyncThunk(
+    'capsule/getFavoriteCapsules',
+    async (params: CapsuleQueryParams = { page: 1 }, thunkAPI) => {
+        try {
+            const url = `/capsules?page=${params.page || 1}&isFavorite=true`;
+            const data: any = await fetchApi(url, 'GET');
+            if (data.status === HttpCodes.get) {
+                return data.json;
+            }
+            if (data.status === HttpCodes.notFound) {
+                return thunkAPI.rejectWithValue('Aucune capsule trouvée');
+            }
             return thunkAPI.rejectWithValue(data.json.message);
         } catch (e: any) {
             return thunkAPI.rejectWithValue(e.message || 'Une erreur est survenue');
@@ -265,6 +285,16 @@ export const capsuleSlice = createSlice({
                 setDefaultPendingState(state);
             })
             .addCase(getCapsules.rejected, (state, { payload }) => {
+                setDefaultErrorState(state, payload);
+            })
+            .addCase(getFavoriteCapsules.fulfilled, (state, { payload }) => {
+                state.isFetching = false;
+                state.favoriteCapsules = payload.member || [];
+            })
+            .addCase(getFavoriteCapsules.pending, (state) => {
+                setDefaultPendingState(state);
+            })
+            .addCase(getFavoriteCapsules.rejected, (state, { payload }) => {
                 setDefaultErrorState(state, payload);
             })
             .addCase(updateCapsule.fulfilled, (state) => {
