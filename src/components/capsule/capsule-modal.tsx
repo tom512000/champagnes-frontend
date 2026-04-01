@@ -151,8 +151,16 @@ export function CapsuleModal({
 	);
 	const matiereOptions = useMemo(() => mergeUniqueByIri(createdOptions.matieres, toOptions(matieres)), [matieres, createdOptions.matieres]);
 	const tailleOptions = useMemo(() => mergeUniqueByIri(createdOptions.tailles, toOptions(tailles)), [tailles, createdOptions.tailles]);
-	const decorationOptions = useMemo(() => mergeUniqueByIri(createdOptions.decorations, toOptions(decorations)), [decorations, createdOptions.decorations]);
-	const inscriptionOptions = useMemo(() => mergeUniqueByIri(createdOptions.inscriptions, toOptions(inscriptions)), [inscriptions, createdOptions.inscriptions]);
+	const decorationOptions = useMemo(
+		() => [...mergeUniqueByIri(createdOptions.decorations, toOptions(decorations))]
+			.sort((a: any, b: any) => (a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' })),
+		[decorations, createdOptions.decorations],
+	);
+	const inscriptionOptions = useMemo(
+		() => [...mergeUniqueByIri(createdOptions.inscriptions, toOptions(inscriptions))]
+			.sort((a: any, b: any) => (a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' })),
+		[inscriptions, createdOptions.inscriptions],
+	);
 
 	const selectedProducteur = useMemo(
 		() => producteurOptions.find((item: any) => item['@id'] === formData.producteur),

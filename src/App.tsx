@@ -198,7 +198,14 @@ export default function App() {
     const materials = matieres?.member?.map((m: any) => m.nom).sort() || [];
     const sizes = tailles?.member?.map((t: any) => t.libelle).sort() || [];
     const etatItems = etats?.member || [];
-    const states = etats?.member?.map((e: any) => e.libelle).sort() || [];
+    const states = [...etatItems]
+        .sort((a: any, b: any) => {
+            const noteDiff = Number(b?.note || 0) - Number(a?.note || 0);
+            if (noteDiff !== 0) return noteDiff;
+
+            return (a?.libelle || '').localeCompare(b?.libelle || '', 'fr', { sensitivity: 'base' });
+        })
+        .map((e: any) => e.libelle);
     const decorationList = decorations?.member?.map((d: any) => d.nom).sort() || [];
     const inscriptionList = inscriptions?.member?.map((i: any) => i.nom).sort() || [];
     const places = lieux?.member?.map((l: any) => l.nom).sort() || [];

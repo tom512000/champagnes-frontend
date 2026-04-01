@@ -42,9 +42,18 @@ export function CapsuleItemModal({
 
     const capsuleOptions = useMemo(() => capsules || [], [capsules]);
     const etatOptions = useMemo(() => {
-        if (Array.isArray(etats)) return etats;
-        if (etats?.member && Array.isArray(etats.member)) return etats.member;
-        return [];
+        const options = Array.isArray(etats)
+            ? etats
+            : etats?.member && Array.isArray(etats.member)
+                ? etats.member
+                : [];
+
+        return [...options].sort((a: any, b: any) => {
+            const noteDiff = Number(b?.note || 0) - Number(a?.note || 0);
+            if (noteDiff !== 0) return noteDiff;
+
+            return (a?.libelle || '').localeCompare(b?.libelle || '', 'fr', { sensitivity: 'base' });
+        });
     }, [etats]);
 
     const [formData, setFormData] = useState<any>({
