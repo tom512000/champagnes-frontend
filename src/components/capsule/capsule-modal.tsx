@@ -3,7 +3,7 @@ import { APICapsule } from '../../utils/types';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import {
 	Dialog,
 	DialogContent,
@@ -73,6 +73,8 @@ export function CapsuleModal({
 		producteur: '',
 		couleurs: [],
 		image: '',
+		imageFile: null,
+		removeImage: false,
 		lieu: '',
 		matiere: '',
 		taille: '',
@@ -182,6 +184,8 @@ export function CapsuleModal({
 				producteur: capsule.producteur?.['@id'] || '',
 				couleurs: capsule.couleurs?.map((c) => c['@id']) || [],
 				image: capsule.image || '',
+				imageFile: null,
+				removeImage: false,
 				lieu: capsule.lieu?.['@id'] || '',
 				matiere: capsule.matiere?.['@id'] || '',
 				taille: capsule.taille?.['@id'] || '',
@@ -195,6 +199,8 @@ export function CapsuleModal({
 				producteur: '',
 				couleurs: [],
 				image: '',
+				imageFile: null,
+				removeImage: false,
 				lieu: '',
 				matiere: '',
 				taille: '',
@@ -453,6 +459,8 @@ export function CapsuleModal({
 			producteur: formData.producteur,
 			couleurs: formData.couleurs,
 			image: formData.image,
+			imageFile: formData.imageFile,
+			removeImage: formData.removeImage,
 			lieu: formData.lieu,
 			matiere: formData.matiere,
 			taille: formData.taille,
@@ -488,6 +496,57 @@ export function CapsuleModal({
 
 					<form onSubmit={handleSubmit} className="mt-4 flex min-h-0 flex-1 flex-col">
 						<FieldGroup className="min-h-0 flex-1 overflow-y-auto pr-1 pb-3">
+							<div className="grid gap-4 sm:grid-cols-2">
+								<Field className="sm:col-span-2">
+									<div className="mb-2 flex items-center justify-between gap-2">
+										<FieldLabel htmlFor="imageUpload" className="font-medium font-poppins">Image</FieldLabel>
+										<Button
+											type="button"
+											variant="ghost"
+											onClick={() => setFormData((prev: any) => ({
+												...prev,
+												image: '',
+												imageFile: null,
+												removeImage: true,
+											}))}
+											disabled={!formData.image && !formData.imageFile}
+											className="h-7 px-2 text-xs cursor-pointer"
+										>
+											<X className="h-4 w-4" />
+										</Button>
+									</div>
+									<Input
+										id="imageUpload"
+										type="file"
+										accept="image/*"
+										onChange={(e) => {
+											const file = e.target.files?.[0] || null;
+											setFormData((prev: any) => ({
+												...prev,
+												imageFile: file,
+												removeImage: false,
+											}));
+										}}
+										className="font-light font-poppins"
+									/>
+									{formData.imageFile && (
+										<p className="mt-2 text-xs text-muted-foreground font-poppins">
+											Nouveau fichier: {formData.imageFile.name}
+										</p>
+									)}
+									{!formData.imageFile && formData.image && !formData.removeImage && (
+										<p className="mt-2 truncate text-xs text-muted-foreground font-poppins">
+											Image actuelle: {formData.image}
+										</p>
+									)}
+									{formData.removeImage && (
+										<p className="mt-2 text-xs text-muted-foreground font-poppins">
+											L'image sera retiree a l'enregistrement.
+										</p>
+									)}
+								</Field>
+							</div>
+
 							<div className="grid gap-4 sm:grid-cols-2">
 								<Field>
 									<div className="mb-2 flex items-center justify-between gap-2">

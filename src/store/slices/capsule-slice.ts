@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import fetchApi from '../../services/fetch-api';
+import { fetchApiEmpty } from '../../services/fetch-api';
 import HttpCodes from '../../services/http-codes';
 import { CapsuleQueryParams } from '../../utils/types';
 
@@ -187,6 +188,30 @@ export const deleteCapsule: any = createAsyncThunk(
     },
 );
 
+export const uploadCapsuleImage: any = createAsyncThunk(
+    'capsule/uploadCapsuleImage',
+    async ({ key, file }: { key: string | number; file: File }, thunkAPI) => {
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const data: any = await fetchApiEmpty(`/capsules/${key}/upload-image`, 'POST', formData);
+
+            if (data.status === HttpCodes.post || data.status === HttpCodes.patch || data.status === HttpCodes.get) {
+                return data.json;
+            }
+
+            if (data.status === HttpCodes.notFound) {
+                return thunkAPI.rejectWithValue('Capsule non trouvée');
+            }
+
+            return thunkAPI.rejectWithValue(data.json?.message || 'Upload impossible');
+        } catch (e: any) {
+            return thunkAPI.rejectWithValue(e?.response?.data?.message || 'Upload impossible');
+        }
+    },
+);
+
 function setDefaultPendingState(state: any) {
     state.isError = false;
     state.errorMessage = '';
@@ -273,6 +298,17 @@ export const capsuleSlice = createSlice({
                 setDefaultPendingState(state);
             })
             .addCase(deleteCapsule.rejected, (state, { payload }) => {
+                setDefaultErrorState(state, payload);
+            })
+            .addCase(uploadCapsuleImage.fulfilled, (state) => {
+                state.isSuccess = true;
+                state.successMessage = 'Image de la capsule mise à jour.';
+                state.isFetching = false;
+            })
+            .addCase(uploadCapsuleImage.pending, (state) => {
+                setDefaultPendingState(state);
+            })
+            .addCase(uploadCapsuleImage.rejected, (state, { payload }) => {
                 setDefaultErrorState(state, payload);
             });
     },

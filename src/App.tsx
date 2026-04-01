@@ -23,7 +23,7 @@ import { getDecorations, decorationSelector, createDecoration } from './store/sl
 import { getInscriptions, inscriptionSelector, createInscription } from './store/slices/inscription-slice';
 import { getLieux, lieuSelector, createLieu } from './store/slices/lieu-slice';
 import { getCapsuleItems, createCapsuleItem, updateCapsuleItem, deleteCapsuleItem } from './store/slices/capsule-item-slice';
-import { getCapsules, capsuleSelector, createCapsule, updateCapsule, deleteCapsule } from './store/slices/capsule-slice';
+import { getCapsules, capsuleSelector, createCapsule, updateCapsule, deleteCapsule, uploadCapsuleImage } from './store/slices/capsule-slice';
 import { authSelector, hasPermission, logout } from './store/slices/auth-slice';
 import { toast } from './hooks/use-toast';
 import './App.css';
@@ -89,6 +89,21 @@ export default function App() {
         || action?.error?.message
         || fallback
     );
+
+    const resolveCapsuleId = (payload: any): string | number | null => {
+        if (!payload) return null;
+
+        if (typeof payload.id === 'number' || typeof payload.id === 'string') return payload.id;
+
+        const iri = payload['@id'];
+        if (typeof iri === 'string') {
+            const cleanedIri = iri.replace(/\/$/, '');
+            const idFromIri = cleanedIri.split('/').pop();
+            if (idFromIri) return idFromIri;
+        }
+
+        return null;
+    };
 
     // Initial load
     useEffect(() => {
@@ -209,11 +224,19 @@ export default function App() {
     const handleSaveCapsule = async (payload: any) => {
         if (!canManageCapsules) return;
 
+        const { imageFile, removeImage, ...basePayload } = payload;
+        const capsulePayload = { ...basePayload };
+        let capsuleIdForUpload: string | number | null = editingCapsule?.id || null;
+
         let action: any;
         if (editingCapsule) {
+            if (removeImage) {
+                capsulePayload.image = null;
+            }
+
             action = await dispatch(updateCapsule({
                 key: editingCapsule.id,
-                formData: payload,
+                formData: capsulePayload,
             }));
 
             if (action?.meta?.requestStatus === 'fulfilled') {
@@ -230,9 +253,10 @@ export default function App() {
                 return;
             }
         } else {
-            action = await dispatch(createCapsule(payload));
+            action = await dispatch(createCapsule(capsulePayload));
 
             if (action?.meta?.requestStatus === 'fulfilled') {
+                capsuleIdForUpload = resolveCapsuleId(action?.payload);
                 toast({
                     title: 'Capsule créée',
                     description: 'La capsule a bien été ajoutée à la collection.',
@@ -244,6 +268,26 @@ export default function App() {
                     variant: 'destructive',
                 });
                 return;
+            }
+        }
+
+        if (imageFile && capsuleIdForUpload) {
+            const uploadAction: any = await dispatch(uploadCapsuleImage({
+                key: capsuleIdForUpload,
+                file: imageFile,
+            }));
+
+            if (uploadAction?.meta?.requestStatus !== 'fulfilled') {
+                toast({
+                    title: 'Image non envoyée',
+                    description: getActionError(uploadAction, 'La capsule est enregistrée, mais l\'upload de l\'image a échoué.'),
+                    variant: 'destructive',
+                });
+            } else {
+                toast({
+                    title: 'Image envoyée',
+                    description: 'L\'image de la capsule a bien été mise à jour.',
+                });
             }
         }
 
