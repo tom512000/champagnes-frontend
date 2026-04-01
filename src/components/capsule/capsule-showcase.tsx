@@ -74,15 +74,8 @@ function CapsuleDisplay({ capsule, isActive }: { capsule: APICapsule; isActive: 
 				) : (
 					<div className="w-full h-full" style={{ background: getPatternStyle(capsule) }} />
 				)}
-				<div className="absolute left-3 top-3 z-10">
-					<Badge className="text-xs shadow-lg bg-primary/90">
-						{capsule.capsuleItems.length} capsule{capsule.capsuleItems.length > 1 ? 's' : ''}
-					</Badge>
-				</div>
 				{/* Animated shine */}
 				<div className="absolute inset-0 animate-pulse rounded-full bg-linear-to-br from-white/40 via-transparent to-transparent" />
-				{/* Inner ring */}
-				<div className="absolute inset-4 rounded-full border-2 border-white/30 sm:inset-6" />
 				{/* Favorite indicator */}
 				{capsule.isFavorite && (
 					<div className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-card shadow-lg sm:h-10 sm:w-10">
