@@ -1,14 +1,21 @@
 services:
     frontend:
-        build:
-            context: .
-            dockerfile: Dockerfile
-            target: prod
-            args:
-                VITE_API_URL: http://localhost:8001/api
-                VITE_BACKEND_URL: http://localhost:8001
-        ports:
-            - '8080:80'
-        environment:
-            NODE_ENV: production
-        restart: unless-stopped
+        # décommenter pour build l'image si besoin
+        # build:
+        #     context: .
+        #     dockerfile: Dockerfile.prod
+        image: omnitill-frontend:latest
+        env-file:
+            - .env
+        networks:
+            - proxy_demo
+        labels:
+            traefik.enable: true
+            traefik.http.routers.frontend-test.entrypoints: websecure
+            traefik.http.routers.frontend-test.rule: 'Host(`demo.omnitill.fr`)'
+            traefik.http.services.frontend-test.loadbalancer.server.port: 80
+            traefik.docker.network: proxy_demo
+
+networks:
+    proxy_demo:
+        external: true
