@@ -1,6 +1,14 @@
 import history from '../history';
 
-const backendUrl = import.meta.env.BACKEND_URL || 'http://localhost:8000/api';
+declare global {
+    interface Window {
+        __ENV__: {
+            BACKEND_URL: string;
+        };
+    }
+}
+
+const backendUrl = window.__ENV__.BACKEND_URL || 'http://localhost:8000/api';
 
 function readPermissionsFromStorage(): string | null {
     try {
