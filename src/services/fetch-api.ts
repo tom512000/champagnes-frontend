@@ -8,7 +8,8 @@ declare global {
     }
 }
 
-export const backendUrl = window.__ENV__.BACKEND_URL || 'http://localhost:8000/api';
+export const backendUrl = window.__ENV__.BACKEND_URL || 'http://localhost:8000';
+export const apiUrl = `${backendUrl}/api`;
 
 function readPermissionsFromStorage(): string | null {
     try {
@@ -74,7 +75,7 @@ export default async function fetchApi(
         ? 'application/merge-patch+json'
         : 'application/ld+json';
 
-    const res = await fetch(`${backendUrl}${endpoint}`, {
+    const res = await fetch(`${apiUrl}${endpoint}`, {
         method,
         headers: {
             'Content-Type': contentType,
@@ -103,7 +104,7 @@ export default async function fetchApi(
  * @returns {Promise} A promise containing the API response status and JSON data.
  */
 export async function fetchApiLogin(data: object): Promise<{ status: number; json: object }> {
-    const res = await fetch(`${backendUrl}/login`, {
+    const res = await fetch(`${apiUrl}/login`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -151,7 +152,7 @@ export async function fetchApiEmpty(
         });
     }
 
-    const res = await fetch(`${backendUrl}${endpoint}`, {
+    const res = await fetch(`${apiUrl}${endpoint}`, {
         method,
         headers: {
             ...headers,
@@ -208,7 +209,7 @@ export async function fetchApiDownload(
         ? 'application/merge-patch+json'
         : 'application/ld+json';
 
-    const res = await fetch(`${backendUrl}${endpoint}`, {
+    const res = await fetch(`${apiUrl}${endpoint}`, {
         method,
         cache: 'no-store',
         headers: {

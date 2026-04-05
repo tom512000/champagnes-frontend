@@ -1,3 +1,3 @@
 window.__ENV__ = {
-    BACKEND_URL: 'http://localhost:8000/api',
+    BACKEND_URL: 'http://localhost:8000',
 };
