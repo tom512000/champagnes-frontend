@@ -8,7 +8,7 @@ declare global {
     }
 }
 
-const backendUrl = window.__ENV__.BACKEND_URL || 'http://localhost:8000/api';
+export const backendUrl = window.__ENV__.BACKEND_URL || 'http://localhost:8000/api';
 
 function readPermissionsFromStorage(): string | null {
     try {
