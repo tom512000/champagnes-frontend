@@ -7,6 +7,7 @@ RUN npm ci
 COPY src ./src
 COPY index.html favicon.ico ./
 COPY public ./public
+RUN cp favicon.ico public/favicon.ico
 RUN npm run build
 
 
