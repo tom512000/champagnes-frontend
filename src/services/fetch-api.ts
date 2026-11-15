@@ -1,229 +1,108 @@
-import history from '../history';
+import { API_URL } from '../config';
+import { clearPersistedAuth, getStoredToken } from './auth-storage';
 
-const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
-function readPermissionsFromStorage(): string | null {
+export interface ApiResponse<T = unknown> {
+    status: number;
+    ok: boolean;
+    /** Parsed JSON body, or null for empty/non-JSON bodies. */
+    json: T | null;
+}
+
+export interface RequestOptions {
+    method?: HttpMethod;
+    /** JSON-serialisable body, or FormData for multipart uploads. */
+    body?: unknown;
+    signal?: AbortSignal;
+    /** Skip the Authorization header (login request). */
+    anonymous?: boolean;
+}
+
+let unauthorizedHandler: (() => void) | null = null;
+
+/**
+ * Called when an authenticated request gets a 401 (expired or revoked token). The store uses it
+ * to log the user out, which brings the login page back without reloading the app.
+ */
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+    unauthorizedHandler = handler;
+}
+
+function buildHeaders(method: HttpMethod, body: unknown, token: string | null): Headers {
+    const headers = new Headers({ Accept: 'application/ld+json' });
+
+    if (body !== undefined && body !== null && !(body instanceof FormData)) {
+        headers.set('Content-Type', method === 'PATCH' ? 'application/merge-patch+json' : 'application/ld+json');
+    }
+
+    if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    return headers;
+}
+
+function parseJson<T>(text: string): T | null {
+    if (text === '') return null;
+
     try {
-        const authRaw = localStorage.getItem('auth');
-        if (authRaw) {
-            const auth = JSON.parse(authRaw);
-            if (Array.isArray(auth.permissions) && auth.permissions.length > 0) {
-                return auth.permissions.join(',');
-            }
-        }
-
-        const persisted = localStorage.getItem('persist:root');
-        if (!persisted) return null;
-
-        const root = JSON.parse(persisted);
-        if (!root.session) return null;
-
-        const session = JSON.parse(root.session);
-        return session.permissions || null;
+        return JSON.parse(text) as T;
     } catch {
         return null;
     }
 }
 
-function disconnectUserIfTokenExpired(status: number) {
-    if (status === 401) {
-        localStorage.removeItem('persist:root');
-        localStorage.removeItem('auth');
-        localStorage.removeItem('token');
-        history.push('/login');
-        window.location.reload();
-    }
-}
+export async function apiRequest<T = unknown>(endpoint: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
+    const { method = 'GET', body, signal, anonymous = false } = options;
+    const token = anonymous ? null : getStoredToken();
 
-/**
- * Fetches an API resource and returns the JSON response with optional authentication headers.
- * @param {String} endpoint The API endpoint.
- * @param {'GET' | 'POST' | 'DELETE' | 'PATCH' | 'PUT'} method The HTTP method.
- * @param {Object} data The data to send in the request body.
- * @param {Object} headers The headers to include in the request.
- * @returns {Promise} A promise containing the API response.
- */
-export default async function fetchApi(
-    endpoint: string,
-    method: 'GET' | 'POST' | 'DELETE' | 'PATCH' | 'PUT' = 'GET',
-    data: object | null = null,
-    headers: object = {}
-): Promise<{ status: number; json: object }> {
-    if (localStorage.getItem('token')) {
-        Object.assign(headers, {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-        });
-    }
-
-    const permissions = readPermissionsFromStorage();
-    if (permissions) {
-        Object.assign(headers, {
-            Permissions: permissions,
-        });
-    }
-
-    const contentType = (method === 'PATCH' || method === 'PUT')
-        ? 'application/merge-patch+json'
-        : 'application/ld+json';
-
-    const res = await fetch(`${backendUrl}${endpoint}`, {
+    const response = await fetch(`${API_URL}${endpoint}`, {
         method,
-        headers: {
-            'Content-Type': contentType,
-            Accept: 'application/ld+json',
-            ...headers,
-        },
-        body: data ? JSON.stringify(data) : null,
+        headers: buildHeaders(method, body, token),
+        body: body === undefined || body === null
+            ? undefined
+            : body instanceof FormData ? body : JSON.stringify(body),
+        signal,
     });
 
-    const text = await res.text();
-    let json = {};
-    if (text !== '') {
-        json = JSON.parse(text);
-    }
-    disconnectUserIfTokenExpired(res.status);
+    const json = parseJson<T>(await response.text());
 
-    return {
-        status: res.status,
-        json,
-    };
+    if (response.status === 401 && token) {
+        clearPersistedAuth();
+        unauthorizedHandler?.();
+    }
+
+    return { status: response.status, ok: response.ok, json };
+}
+
+interface ApiErrorBody {
+    message?: unknown;
+    detail?: unknown;
+    description?: unknown;
+    'hydra:description'?: unknown;
+    violations?: Array<{ propertyPath?: string; message?: string }>;
 }
 
 /**
- * Sends a login request to the API and returns the response JSON.
- * @param {Object} data The login credentials to be sent.
- * @returns {Promise} A promise containing the API response status and JSON data.
+ * Extracts a human readable message from an API error body: custom controllers return
+ * {message}, API Platform returns {detail}/{description} and validation {violations}.
  */
-export async function fetchApiLogin(data: object): Promise<{ status: number; json: object }> {
-    const res = await fetch(`${backendUrl}/login`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/ld+json',
-        },
-        body: data ? JSON.stringify(data) : null,
-    });
+export function getApiErrorMessage(json: unknown, fallback: string): string {
+    if (!json || typeof json !== 'object') return fallback;
 
-    const text = await res.text();
-    let json = {};
-    if (text !== '') {
-        json = JSON.parse(text);
+    const body = json as ApiErrorBody;
+
+    if (Array.isArray(body.violations) && body.violations.length > 0) {
+        return body.violations
+            .map((violation) => (violation.propertyPath ? `${violation.propertyPath} : ${violation.message}` : violation.message))
+            .filter(Boolean)
+            .join(' ');
     }
 
-    return {
-        status: res.status,
-        json,
-    };
-}
-
-/**
- * Fetches an API resource and returns the JSON response without modifying headers or data.
- * @param {String} endpoint The API endpoint.
- * @param {'GET' | 'POST' | 'DELETE' | 'PATCH'} method The HTTP method.
- * @param {Object} headers The headers to include in the request.
- * @param {Object} data The data to send in the request body.
- * @returns {Promise} A promise containing the API response.
- */
-export async function fetchApiEmpty(
-    endpoint: string,
-    method: 'GET' | 'POST' | 'DELETE' | 'PATCH' = 'GET',
-    data: object | null = null,
-    headers: object = {}
-): Promise<{ status: number; json: object }> {
-    if (localStorage.getItem('token')) {
-        Object.assign(headers, {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-        });
+    for (const candidate of [body.message, body.detail, body.description, body['hydra:description']]) {
+        if (typeof candidate === 'string' && candidate.trim() !== '') return candidate;
     }
 
-    const permissions = readPermissionsFromStorage();
-    if (permissions) {
-        Object.assign(headers, {
-            Permissions: permissions,
-        });
-    }
-
-    const res = await fetch(`${backendUrl}${endpoint}`, {
-        method,
-        headers: {
-            ...headers,
-        },
-        body: data as any,
-    });
-
-    const text = await res.text();
-    let json = {};
-    if (text !== '') {
-        json = JSON.parse(text);
-    }
-
-    disconnectUserIfTokenExpired(res.status);
-
-    return {
-        status: res.status,
-        json,
-    };
-}
-
-/**
- * Fetches an API resource for downloading and triggers the download of the received file.
- * @param {String} endpoint The API endpoint.
- * @param {'GET' | 'POST' | 'DELETE' | 'PATCH'} method The HTTP method.
- * @param {Object} headers The headers to include in the request.
- * @param {Object} data The data to send in the request body.
- * @param {String} filename The name to assign to the downloaded file.
- * @param {String} extension The file extension of the downloaded file.
- * @returns {Promise} A promise containing the API response status.
- */
-export async function fetchApiDownload(
-    endpoint: string,
-    method = 'GET',
-    data = null,
-    headers = {},
-    filename = '',
-    extension = 'pdf'
-) {
-    if (localStorage.getItem('token')) {
-        Object.assign(headers, {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-        });
-    }
-
-    const permissions = readPermissionsFromStorage();
-    if (permissions) {
-        Object.assign(headers, {
-            Permissions: permissions,
-        });
-    }
-
-    const contentType = (method === 'PATCH' || method === 'PUT')
-        ? 'application/merge-patch+json'
-        : 'application/ld+json';
-
-    const res = await fetch(`${backendUrl}${endpoint}`, {
-        method,
-        cache: 'no-store',
-        headers: {
-            'Content-Type': contentType,
-            Accept: 'application/ld+json',
-            ...headers,
-        },
-        body: data ? JSON.stringify(data) : null,
-    });
-
-    const blob = await res.blob();
-    if (res.status === 200 && blob) {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.style.display = 'none';
-        a.href = url;
-        a.download = `${filename.replace(' ', '-')}.${extension}`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-    }
-
-    disconnectUserIfTokenExpired(res.status);
-
-    return { status: res.status };
+    return fallback;
 }

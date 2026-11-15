@@ -1,5 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { APICapsule } from '../../utils/types';
+import type {
+	APICapsule,
+	ApiResource,
+	CapsuleFormValues,
+	Couleur,
+	Decoration,
+	Inscription,
+	Iri,
+	Lieu,
+	LieuPayload,
+	Matiere,
+	Producteur,
+	Taille,
+	TaillePayload,
+} from '../../utils/types';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -19,35 +33,84 @@ import {
 } from '../ui/select';
 import { Checkbox } from '../ui/checkbox';
 import { FieldGroup, Field, FieldLabel } from '../ui/field';
+import { EMPTY_FORM, formFromCapsule, toCapsuleFormValues, type CapsuleFormState } from '../../utils/capsule-form';
 
 interface CapsuleModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	capsule?: APICapsule | null;
-	producteurs: any;
-	couleurs: any;
-	matieres: any;
-	tailles: any;
-	decorations: any;
-	inscriptions: any;
-	onSave: (payload: any) => void;
-	onDelete?: (capsuleId: number) => void;
-	onCreateProducteur?: (nom: string) => Promise<any>;
-	onCreateLieu?: (payload: { nom: string; pays: string; producteurId?: string }) => Promise<any>;
-	onCreateMatiere?: (nom: string) => Promise<any>;
-	onCreateTaille?: (payload: {
-		libelle: string;
-		diametreMm: number;
-		diametreCm: number;
-	}) => Promise<any>;
-	onCreateCouleur?: (nom: string) => Promise<any>;
-	onCreateDecoration?: (nom: string) => Promise<any>;
-	onCreateInscription?: (nom: string) => Promise<any>;
+	producteurs: Producteur[];
+	couleurs: Couleur[];
+	matieres: Matiere[];
+	tailles: Taille[];
+	decorations: Decoration[];
+	inscriptions: Inscription[];
+	onSave: (values: CapsuleFormValues) => void;
+	onDelete?: (capsuleId: string) => void;
+	onCreateProducteur?: (nom: string) => Promise<Producteur | null>;
+	onCreateLieu?: (payload: LieuPayload) => Promise<Lieu | null>;
+	onCreateMatiere?: (nom: string) => Promise<Matiere | null>;
+	onCreateTaille?: (payload: TaillePayload) => Promise<Taille | null>;
+	onCreateCouleur?: (nom: string) => Promise<Couleur | null>;
+	onCreateDecoration?: (nom: string) => Promise<Decoration | null>;
+	onCreateInscription?: (nom: string) => Promise<Inscription | null>;
 }
 
 type AddAttributeType = 'producteur' | 'lieu' | 'matiere' | 'taille' | 'couleur' | 'decoration' | 'inscription';
 
+interface CreatedOptions {
+	producteurs: Producteur[];
+	couleurs: Couleur[];
+	matieres: Matiere[];
+	tailles: Taille[];
+	decorations: Decoration[];
+	inscriptions: Inscription[];
+	lieuxByProducteur: Record<Iri, Lieu[]>;
+}
+
+type CreatedListKey = Exclude<keyof CreatedOptions, 'lieuxByProducteur'>;
+
 const MAX_IMAGE_SIZE_BYTES = 20 * 1024 * 1024;
+
+const EMPTY_CREATED: CreatedOptions = {
+	producteurs: [],
+	couleurs: [],
+	matieres: [],
+	tailles: [],
+	decorations: [],
+	inscriptions: [],
+	lieuxByProducteur: {},
+};
+
+const EMPTY_ADD_VALUES = {
+	nom: '',
+	pays: '',
+	region: '',
+	libelle: '',
+	diametreMm: '',
+	diametreCm: '',
+};
+
+function toggleInArray(arr: string[], value: string): string[] {
+	return arr.includes(value) ? arr.filter((item) => item !== value) : [...arr, value];
+}
+
+function mergeUniqueByIri<T extends ApiResource>(primary: T[], secondary: T[] = []): T[] {
+	const map = new Map<string, T>();
+	[...primary, ...secondary].forEach((item) => {
+		if (!item?.['@id']) return;
+		map.set(item['@id'], item);
+	});
+	return [...map.values()];
+}
+
+function compareText(a: string | undefined, b: string | undefined): number {
+	return (a || '').localeCompare(b || '', 'fr', { sensitivity: 'base' });
+}
+
+const sortByNom = <T extends { nom: string }>(a: T, b: T) => compareText(a.nom, b.nom);
+
+const sortLieux = (a: Lieu, b: Lieu) => compareText(a.nom, b.nom) || compareText(a.pays, b.pays);
 
 export function CapsuleModal({
 	open,
@@ -71,162 +134,64 @@ export function CapsuleModal({
 }: CapsuleModalProps) {
 	const isEditing = !!capsule;
 
-	const [formData, setFormData] = useState<any>({
-		producteur: '',
-		couleurs: [],
-		image: '',
-		imageFile: null,
-		removeImage: false,
-		lieu: '',
-		matiere: '',
-		taille: '',
-		decorations: [],
-		inscriptions: [],
-		muselet: false,
-		isFavorite: false,
-	});
-
+	const [formData, setFormData] = useState<CapsuleFormState>(EMPTY_FORM);
 	const [creationError, setCreationError] = useState('');
 	const [imageError, setImageError] = useState('');
 	const [creatingState, setCreatingState] = useState<Record<string, boolean>>({});
 	const [addModalType, setAddModalType] = useState<AddAttributeType | null>(null);
-	const [addModalValues, setAddModalValues] = useState({
-		nom: '',
-		pays: '',
-		region: '',
-		libelle: '',
-		diametreMm: '',
-		diametreCm: '',
-	});
-
-	const [createdOptions, setCreatedOptions] = useState<any>({
-		producteurs: [],
-		couleurs: [],
-		matieres: [],
-		tailles: [],
-		decorations: [],
-		inscriptions: [],
-		lieuxByProducteur: {},
-	});
-
-	const toggleInArray = (arr: string[], value: string) => (
-		arr.includes(value) ? arr.filter((item) => item !== value) : [...arr, value]
-	);
-
-	const toOptions = (source: any) => {
-		if (Array.isArray(source)) return source;
-		if (source?.member && Array.isArray(source.member)) return source.member;
-		return [];
-	};
-
-	const mergeUniqueByIri = (primary: any[], secondary: any[] = []) => {
-		const map = new Map<string, any>();
-		[...primary, ...secondary].forEach((item) => {
-			if (!item?.['@id']) return;
-			map.set(item['@id'], item);
-		});
-		return [...map.values()];
-	};
-
-	const sortByNom = (a: any, b: any) => (
-		(a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' })
-	);
-
-	const sortLieux = (a: any, b: any) => {
-		const byNom = (a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' });
-		if (byNom !== 0) return byNom;
-
-		return (a?.pays || '').localeCompare(b?.pays || '', 'fr', { sensitivity: 'base' });
-	};
+	const [addModalValues, setAddModalValues] = useState(EMPTY_ADD_VALUES);
+	const [createdOptions, setCreatedOptions] = useState<CreatedOptions>(EMPTY_CREATED);
 
 	const producteurOptions = useMemo(() => {
-		const options = mergeUniqueByIri(createdOptions.producteurs, toOptions(producteurs));
-		if (!capsule?.producteur?.['@id']) return [...options].sort(sortByNom);
-
-		const alreadyPresent = options.some((item: any) => item['@id'] === capsule.producteur['@id']);
-		const nextOptions = alreadyPresent ? options : [capsule.producteur, ...options];
-		return [...nextOptions].sort(sortByNom);
+		const options = mergeUniqueByIri(createdOptions.producteurs, producteurs);
+		const current = capsule?.producteur;
+		const withCurrent = current?.['@id'] && !options.some((item) => item['@id'] === current['@id'])
+			? [current, ...options]
+			: options;
+		return [...withCurrent].sort(sortByNom);
 	}, [producteurs, capsule, createdOptions.producteurs]);
 	const couleurOptions = useMemo(
-		() => [...mergeUniqueByIri(createdOptions.couleurs, toOptions(couleurs))]
-			.sort((a: any, b: any) => (a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' })),
+		() => [...mergeUniqueByIri(createdOptions.couleurs, couleurs)].sort(sortByNom),
 		[couleurs, createdOptions.couleurs],
 	);
-	const matiereOptions = useMemo(() => mergeUniqueByIri(createdOptions.matieres, toOptions(matieres)), [matieres, createdOptions.matieres]);
-	const tailleOptions = useMemo(() => mergeUniqueByIri(createdOptions.tailles, toOptions(tailles)), [tailles, createdOptions.tailles]);
+	const matiereOptions = useMemo(() => mergeUniqueByIri(createdOptions.matieres, matieres), [matieres, createdOptions.matieres]);
+	const tailleOptions = useMemo(() => mergeUniqueByIri(createdOptions.tailles, tailles), [tailles, createdOptions.tailles]);
 	const decorationOptions = useMemo(
-		() => [...mergeUniqueByIri(createdOptions.decorations, toOptions(decorations))]
-			.sort((a: any, b: any) => (a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' })),
+		() => [...mergeUniqueByIri(createdOptions.decorations, decorations)].sort(sortByNom),
 		[decorations, createdOptions.decorations],
 	);
 	const inscriptionOptions = useMemo(
-		() => [...mergeUniqueByIri(createdOptions.inscriptions, toOptions(inscriptions))]
-			.sort((a: any, b: any) => (a?.nom || '').localeCompare(b?.nom || '', 'fr', { sensitivity: 'base' })),
+		() => [...mergeUniqueByIri(createdOptions.inscriptions, inscriptions)].sort(sortByNom),
 		[inscriptions, createdOptions.inscriptions],
 	);
 
 	const selectedProducteur = useMemo(
-		() => producteurOptions.find((item: any) => item['@id'] === formData.producteur),
+		() => producteurOptions.find((item) => item['@id'] === formData.producteur),
 		[producteurOptions, formData.producteur],
 	);
 
 	const lieuOptions = useMemo(() => {
 		if (!selectedProducteur) return [];
 
-		let options: any[] = [];
-		if (Array.isArray(selectedProducteur.lieux)) options = selectedProducteur.lieux;
-		if (Array.isArray(selectedProducteur.lieu)) options = selectedProducteur.lieu;
-		if (selectedProducteur.lieux?.member && Array.isArray(selectedProducteur.lieux.member)) {
-			options = selectedProducteur.lieux.member;
-		}
-
-		const createdLieux = createdOptions.lieuxByProducteur?.[formData.producteur] || [];
+		const options = Array.isArray(selectedProducteur.lieux) ? selectedProducteur.lieux : [];
+		const createdLieux = createdOptions.lieuxByProducteur[formData.producteur] || [];
 		const mergedOptions = mergeUniqueByIri(createdLieux, options);
 
-		if (!capsule?.lieu?.['@id']) return [...mergedOptions].sort(sortLieux);
-		const alreadyPresent = options.some((item: any) => item['@id'] === capsule.lieu['@id']);
-		const nextOptions = alreadyPresent ? mergedOptions : [capsule.lieu, ...mergedOptions];
-		return [...nextOptions].sort(sortLieux);
+		const current = capsule?.lieu;
+		const withCurrent = current?.['@id'] && !mergedOptions.some((item) => item['@id'] === current['@id'])
+			? [current, ...mergedOptions]
+			: mergedOptions;
+		return [...withCurrent].sort(sortLieux);
 	}, [selectedProducteur, capsule, createdOptions.lieuxByProducteur, formData.producteur]);
 
 	useEffect(() => {
-		if (capsule) {
-			setFormData({
-				producteur: capsule.producteur?.['@id'] || '',
-				couleurs: capsule.couleurs?.map((c) => c['@id']) || [],
-				image: capsule.image || '',
-				imageFile: null,
-				removeImage: false,
-				lieu: capsule.lieu?.['@id'] || '',
-				matiere: capsule.matiere?.['@id'] || '',
-				taille: capsule.taille?.['@id'] || '',
-				decorations: capsule.decorations?.map((d) => d['@id']) || [],
-				inscriptions: capsule.inscriptions?.map((i) => i['@id']) || [],
-				muselet: capsule.muselet,
-				isFavorite: capsule.isFavorite,
-			});
-		} else {
-			setFormData({
-				producteur: '',
-				couleurs: [],
-				image: '',
-				imageFile: null,
-				removeImage: false,
-				lieu: '',
-				matiere: '',
-				taille: '',
-				decorations: [],
-				inscriptions: [],
-				muselet: false,
-				isFavorite: false,
-			});
-		}
+		setFormData(capsule ? formFromCapsule(capsule) : EMPTY_FORM);
 	}, [capsule, open]);
 
 	useEffect(() => {
 		if (!open || capsule) return;
 
-		setFormData((prev: any) => ({
+		setFormData((prev) => ({
 			...prev,
 			matiere: prev.matiere || matiereOptions[0]?.['@id'] || '',
 			taille: prev.taille || tailleOptions[0]?.['@id'] || '',
@@ -236,14 +201,14 @@ export function CapsuleModal({
 	useEffect(() => {
 		if (!open || !formData.producteur || capsule) return;
 
-		const currentLieuStillValid = lieuOptions.some((item: any) => item['@id'] === formData.lieu);
+		const currentLieuStillValid = lieuOptions.some((item) => item['@id'] === formData.lieu);
 		if (currentLieuStillValid) return;
 
-		setFormData((prev: any) => ({
+		setFormData((prev) => ({
 			...prev,
 			lieu: lieuOptions[0]?.['@id'] || '',
 		}));
-	}, [open, formData.producteur, formData.lieu, lieuOptions]);
+	}, [open, capsule, formData.producteur, formData.lieu, lieuOptions]);
 
 	useEffect(() => {
 		if (!open) return;
@@ -252,23 +217,8 @@ export function CapsuleModal({
 		setImageError('');
 		setCreatingState({});
 		setAddModalType(null);
-		setAddModalValues({
-			nom: '',
-			pays: '',
-			region: '',
-			libelle: '',
-			diametreMm: '',
-			diametreCm: '',
-		});
-		setCreatedOptions({
-			producteurs: [],
-			couleurs: [],
-			matieres: [],
-			tailles: [],
-			decorations: [],
-			inscriptions: [],
-			lieuxByProducteur: {},
-		});
+		setAddModalValues(EMPTY_ADD_VALUES);
+		setCreatedOptions(EMPTY_CREATED);
 	}, [open]);
 
 	const withCreating = async (key: string, action: () => Promise<void>) => {
@@ -283,36 +233,22 @@ export function CapsuleModal({
 		}
 	};
 
-	const addCreatedItem = (key: string, created: any) => {
-		setCreatedOptions((prev: any) => ({
+	const addCreatedItem = <K extends CreatedListKey>(key: K, created: CreatedOptions[K][number]) => {
+		setCreatedOptions((prev) => ({
 			...prev,
-			[key]: mergeUniqueByIri([created], prev[key]),
+			[key]: mergeUniqueByIri([created as ApiResource], prev[key] as ApiResource[]),
 		}));
 	};
 
 	const openAddModal = (type: AddAttributeType) => {
 		setCreationError('');
-		setAddModalValues({
-			nom: '',
-			pays: '',
-			region: '',
-			libelle: '',
-			diametreMm: '',
-			diametreCm: '',
-		});
+		setAddModalValues(EMPTY_ADD_VALUES);
 		setAddModalType(type);
 	};
 
 	const closeAddModal = () => {
 		setAddModalType(null);
-		setAddModalValues({
-			nom: '',
-			pays: '',
-			region: '',
-			libelle: '',
-			diametreMm: '',
-			diametreCm: '',
-		});
+		setAddModalValues(EMPTY_ADD_VALUES);
 	};
 
 	const handleAddAttribute = async () => {
@@ -330,7 +266,7 @@ export function CapsuleModal({
 				}
 
 				addCreatedItem('producteurs', created);
-				setFormData((prev: any) => ({ ...prev, producteur: created['@id'], lieu: '' }));
+				setFormData((prev) => ({ ...prev, producteur: created['@id'], lieu: '' }));
 				closeAddModal();
 			});
 			return;
@@ -339,27 +275,31 @@ export function CapsuleModal({
 		if (addModalType === 'lieu') {
 			const nom = addModalValues.nom.trim();
 			const pays = addModalValues.pays.trim();
-			if (!nom || !pays || !onCreateLieu || !formData.producteur) return;
+			const region = addModalValues.region.trim();
+			const producteurIri = formData.producteur;
+			if (!nom || !pays || !onCreateLieu || !producteurIri) return;
 
 			await withCreating('lieu', async () => {
-				const created = await onCreateLieu({ nom, pays, producteurId: formData.producteur });
+				const created = await onCreateLieu({
+					nom,
+					pays,
+					...(region ? { region } : {}),
+					producteurs: [producteurIri],
+				});
 				if (!created?.['@id']) {
 					setCreationError('Le lieu n\'a pas pu etre cree.');
 					return;
 				}
 
-				setCreatedOptions((prev: any) => ({
+				setCreatedOptions((prev) => ({
 					...prev,
 					lieuxByProducteur: {
 						...prev.lieuxByProducteur,
-						[formData.producteur]: mergeUniqueByIri(
-							[created],
-							prev.lieuxByProducteur?.[formData.producteur] || [],
-						),
+						[producteurIri]: mergeUniqueByIri([created], prev.lieuxByProducteur[producteurIri] || []),
 					},
 				}));
 
-				setFormData((prev: any) => ({ ...prev, lieu: created['@id'] }));
+				setFormData((prev) => ({ ...prev, lieu: created['@id'] }));
 				closeAddModal();
 			});
 			return;
@@ -377,7 +317,7 @@ export function CapsuleModal({
 				}
 
 				addCreatedItem('matieres', created);
-				setFormData((prev: any) => ({ ...prev, matiere: created['@id'] }));
+				setFormData((prev) => ({ ...prev, matiere: created['@id'] }));
 				closeAddModal();
 			});
 			return;
@@ -397,7 +337,7 @@ export function CapsuleModal({
 				}
 
 				addCreatedItem('tailles', created);
-				setFormData((prev: any) => ({ ...prev, taille: created['@id'] }));
+				setFormData((prev) => ({ ...prev, taille: created['@id'] }));
 				closeAddModal();
 			});
 			return;
@@ -415,7 +355,7 @@ export function CapsuleModal({
 				}
 
 				addCreatedItem('couleurs', created);
-				setFormData((prev: any) => ({
+				setFormData((prev) => ({
 					...prev,
 					couleurs: toggleInArray(prev.couleurs, created['@id']),
 				}));
@@ -436,7 +376,7 @@ export function CapsuleModal({
 				}
 
 				addCreatedItem('decorations', created);
-				setFormData((prev: any) => ({
+				setFormData((prev) => ({
 					...prev,
 					decorations: toggleInArray(prev.decorations, created['@id']),
 				}));
@@ -456,7 +396,7 @@ export function CapsuleModal({
 			}
 
 			addCreatedItem('inscriptions', created);
-			setFormData((prev: any) => ({
+			setFormData((prev) => ({
 				...prev,
 				inscriptions: toggleInArray(prev.inscriptions, created['@id']),
 			}));
@@ -472,23 +412,8 @@ export function CapsuleModal({
 			return;
 		}
 
-		const payload: any = {
-			producteur: formData.producteur,
-			couleurs: formData.couleurs,
-			image: formData.image,
-			imageFile: formData.imageFile,
-			removeImage: formData.removeImage,
-			lieu: formData.lieu,
-			matiere: formData.matiere,
-			taille: formData.taille,
-			decorations: formData.decorations,
-			inscriptions: formData.inscriptions,
-			muselet: formData.muselet,
-			isFavorite: formData.isFavorite,
-		};
-
-		onSave(payload);
-		onOpenChange(false);
+		// The parent closes the modal once the capsule is saved, so nothing is lost on failure.
+		onSave(toCapsuleFormValues(formData));
 	};
 
 	const handleDelete = () => {
@@ -520,7 +445,7 @@ export function CapsuleModal({
 										<Button
 											type="button"
 											variant="ghost"
-											onClick={() => setFormData((prev: any) => ({
+											onClick={() => setFormData((prev) => ({
 												...prev,
 												image: '',
 												imageFile: null,
@@ -535,12 +460,12 @@ export function CapsuleModal({
 									<Input
 										id="imageUpload"
 										type="file"
-										accept="image/*"
+										accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
 										onChange={(e) => {
 											const file = e.target.files?.[0] || null;
 											if (file && file.size > MAX_IMAGE_SIZE_BYTES) {
 												setImageError('L\'image doit faire 20 Mo maximum.');
-												setFormData((prev: any) => ({
+												setFormData((prev) => ({
 													...prev,
 													imageFile: null,
 													removeImage: false,
@@ -550,7 +475,7 @@ export function CapsuleModal({
 											}
 
 											setImageError('');
-											setFormData((prev: any) => ({
+											setFormData((prev) => ({
 												...prev,
 												imageFile: file,
 												removeImage: false,
@@ -602,7 +527,7 @@ export function CapsuleModal({
 											<SelectValue placeholder="Selectionner un producteur" />
 										</SelectTrigger>
 										<SelectContent>
-											{producteurOptions.map((item: any) => (
+											{producteurOptions.map((item) => (
 												<SelectItem key={item.id} value={item['@id']} className="font-light font-poppins">
 													{item.nom}
 												</SelectItem>
@@ -633,7 +558,7 @@ export function CapsuleModal({
 											<SelectValue placeholder={formData.producteur ? 'Selectionner un lieu' : 'Selectionner d\'abord un producteur'} />
 										</SelectTrigger>
 										<SelectContent>
-											{lieuOptions.map((item: any) => (
+											{lieuOptions.map((item) => (
 												<SelectItem key={item.id} value={item['@id']} className="font-light font-poppins">
 													{item.nom} ({item.pays})
 												</SelectItem>
@@ -664,7 +589,7 @@ export function CapsuleModal({
 											<SelectValue placeholder="Selectionner" />
 										</SelectTrigger>
 										<SelectContent>
-											{matiereOptions.map((item: any) => (
+											{matiereOptions.map((item) => (
 												<SelectItem key={item.id} value={item['@id']} className="font-light font-poppins">
 													{item.nom}
 												</SelectItem>
@@ -693,7 +618,7 @@ export function CapsuleModal({
 											<SelectValue placeholder="Selectionner" />
 										</SelectTrigger>
 										<SelectContent>
-											{tailleOptions.map((item: any) => (
+											{tailleOptions.map((item) => (
 												<SelectItem key={item.id} value={item['@id']} className="font-light font-poppins">
 													{item.libelle}
 												</SelectItem>
@@ -716,7 +641,7 @@ export function CapsuleModal({
 									</Button>
 								</div>
 								<div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
-									{couleurOptions.map((item: any) => (
+									{couleurOptions.map((item) => (
 										<div key={item.id} className="flex items-center gap-2">
 											<Checkbox
 												id={`couleur-${item.id}`}
@@ -746,7 +671,7 @@ export function CapsuleModal({
 										</Button>
 									</div>
 									<div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
-										{decorationOptions.map((item: any) => (
+										{decorationOptions.map((item) => (
 											<div key={item.id} className="flex items-center gap-2">
 												<Checkbox
 													id={`decoration-${item.id}`}
@@ -775,7 +700,7 @@ export function CapsuleModal({
 										</Button>
 									</div>
 									<div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
-										{inscriptionOptions.map((item: any) => (
+										{inscriptionOptions.map((item) => (
 											<div key={item.id} className="flex items-center gap-2">
 												<Checkbox
 													id={`inscription-${item.id}`}

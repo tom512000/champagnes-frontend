@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Field, FieldLabel, FieldError, FieldGroup, FieldSeparator } from '../components/ui/field';
 import { Wine, Sparkles, Eye, EyeOff, Crown, UserCircle, Lock, Mail } from 'lucide-react';
 import { cn } from '../utils/functions';
-import { authSelector, continueAsGuest, loginUser } from '../store/slices/auth-slice';
+import { continueAsGuest, loginUser } from '../store/slices/auth-slice';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { toast } from '../hooks/use-toast';
 
 export function LoginPage() {
-    const dispatch: any = useDispatch();
-    const auth = useSelector(authSelector);
+    const dispatch = useAppDispatch();
+    const auth = useAppSelector((state) => state.auth);
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -24,8 +24,8 @@ export function LoginPage() {
         setError('');
 
         const action = await dispatch(loginUser({ email, password }));
-        if (action?.meta?.requestStatus !== 'fulfilled') {
-            const message = action?.payload || 'Identifiants invalides.';
+        if (loginUser.rejected.match(action)) {
+            const message = action.payload || 'Identifiants invalides.';
             setError(message);
             toast({
                 title: 'Connexion impossible',
@@ -44,7 +44,7 @@ export function LoginPage() {
     const handleGuestLogin = async () => {
         setError('');
         const action = await dispatch(continueAsGuest());
-        if (action?.meta?.requestStatus !== 'fulfilled') {
+        if (continueAsGuest.rejected.match(action)) {
             const message = 'Impossible de continuer en mode invité.';
             setError(message);
             toast({
@@ -217,16 +217,6 @@ export function LoginPage() {
                             </div>
                         </CardContent>
                     </Card>
-
-                    {/* Demo credentials hint */}
-                    {/* <Card className="border border-dashed border-primary/30 bg-primary/5">
-                        <CardContent className="py-3 px-4">
-                            <p className="text-xs text-muted-foreground text-center">
-                                <span className="font-medium text-primary">Démo : </span>
-                                admin@champagnes.fr / champagnes123
-                            </p>
-                        </CardContent>
-                    </Card> */}
 
                     {/* Footer */}
                     <p className="text-center text-sm text-muted-foreground">

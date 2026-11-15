@@ -21,13 +21,14 @@ import {
 	SheetHeader,
 } from '../ui/sheet';
 import { getImageUrl } from '../../utils/functions/get-image-url';
+import { formatPrice } from '../../utils/price';
 
 interface CapsuleDetailProps {
 	capsule: APICapsule | null;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onEdit: (capsule: APICapsule) => void;
-	onToggleFavorite: (id: number) => void;
+	onToggleFavorite: (id: string) => void;
 	onCreateCapsuleItem: (capsule: APICapsule) => void;
 	onEditCapsuleItem: (capsule: APICapsule, item: CapsuleItem) => void;
 	canManage?: boolean;
@@ -103,7 +104,7 @@ export function CapsuleDetail({
 								<span className="text-sm font-lexend">Matière</span>
 							</div>
 							<p className="mt-1 text-lg font-semibold text-foreground font-poppins">
-								{capsule.matiere.nom}
+								{capsule.matiere?.nom ?? '—'}
 							</p>
 						</div>
 
@@ -113,7 +114,7 @@ export function CapsuleDetail({
 								<span className="text-sm font-lexend">Taille</span>
 							</div>
 							<p className="mt-1 text-lg font-semibold text-foreground font-poppins">
-								{capsule.taille.libelle}
+								{capsule.taille?.libelle ?? '—'}
 							</p>
 						</div>
 
@@ -230,10 +231,10 @@ export function CapsuleDetail({
 									}}
 									className={`relative flex flex-col rounded-xl bg-muted p-4 gap-2 ${canManage ? 'cursor-pointer' : ''}`}
 								>
-									{item.prixEstime && (
+									{formatPrice(item.prixEstime) && (
 										<div className="absolute right-3 top-3 z-10">
 											<Badge className="text-xs shadow-lg bg-primary/90 font-poppins">
-												{item.prixEstime} €
+												{formatPrice(item.prixEstime)}
 											</Badge>
 										</div>
 									)}

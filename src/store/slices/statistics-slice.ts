@@ -1,47 +1,25 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import fetchApi from '../../services/fetch-api';
-import HttpCodes from '../../services/http-codes';
+import { createSlice } from '@reduxjs/toolkit';
+import { createApiThunk } from '../create-api-thunk';
+import type { Statistics } from '../../utils/types';
 
-const initialState = {
-    statistics: [],
+export interface StatisticsState {
+    statistics: Statistics | null;
+    isFetching: boolean;
+    isError: boolean;
+    errorMessage: string;
+}
+
+const initialState: StatisticsState = {
+    statistics: null,
     isFetching: false,
     isError: false,
     errorMessage: '',
-    isSuccess: false,
-    successMessage: '',
 };
 
-export const getStatistics: any = createAsyncThunk(
-    'statistics/getStatistics',
-    async (thunkAPI: any) => {
-        try {
-            const data: any = await fetchApi('/statistics', 'GET');
-            if (data.status === HttpCodes.get) {
-                return data.json;
-            }
-            if (data.status === HttpCodes.notFound) {
-                return thunkAPI.rejectWithValue('Valeur non trouvée');
-            }
-            return thunkAPI.rejectWithValue(data.json.message);
-        } catch (e: any) {
-            return thunkAPI.rejectWithValue(e.response.data.message);
-        }
-    },
-);
-
-function setDefaultPendingState(state: any) {
-    state.isError = false;
-    state.errorMessage = '';
-    state.isSuccess = false;
-    state.successMessage = '';
-    state.isFetching = true;
-}
-
-function setDefaultErrorState(state: any, payload: any) {
-    state.isFetching = false;
-    state.isError = true;
-    state.errorMessage = payload || 'Une erreur est survenue, veuillez réessayer plus tard.';
-}
+export const getStatistics = createApiThunk<Statistics>('statistics/fetch', {
+    endpoint: '/statistics',
+    errorMessage: 'Impossible de charger les statistiques.',
+});
 
 export const statisticsSlice = createSlice({
     name: 'statistics',
@@ -49,18 +27,21 @@ export const statisticsSlice = createSlice({
     reducers: {},
     extraReducers: (builder) => {
         builder
+            .addCase(getStatistics.pending, (state) => {
+                state.isFetching = true;
+                state.isError = false;
+                state.errorMessage = '';
+            })
             .addCase(getStatistics.fulfilled, (state, { payload }) => {
                 state.isFetching = false;
                 state.statistics = payload;
             })
-            .addCase(getStatistics.pending, (state) => {
-                setDefaultPendingState(state);
-            })
             .addCase(getStatistics.rejected, (state, { payload }) => {
-                setDefaultErrorState(state, payload);
+                state.isFetching = false;
+                state.isError = true;
+                state.errorMessage = payload ?? 'Impossible de charger les statistiques.';
             });
     },
 });
 
-export const statisticsSelector = (state: any) => state.statistics;
 export default statisticsSlice.reducer;

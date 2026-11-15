@@ -1,6 +1,4 @@
 import { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Dispatch } from 'redux';
 import { Wine, Star, TrendingUp, Heart, Award, InspectionPanel } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Progress } from '../ui/progress';
@@ -15,38 +13,20 @@ import {
 	Pie,
 	Cell,
 } from 'recharts';
-import { getStatistics, statisticsSelector } from '../../store/slices/statistics-slice';
-
-interface StatsItem {
-	name: string;
-	value: number;
-}
-
-interface StatisticsPayload {
-	nbCapsules?: number;
-	nbTotalItems?: number;
-	totalEstimee?: number;
-	avgNote?: number;
-	nbFavoris?: number;
-	nbMuselet?: number;
-	repartitionNote?: StatsItem[];
-	topProducteurs?: StatsItem[];
-	topInscriptions?: StatsItem[];
-	topCouleurs?: StatsItem[];
-	repartitionLieu?: StatsItem[];
-}
+import { getStatistics } from '../../store/slices/statistics-slice';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { formatPrice } from '../../utils/price';
+import type { Statistics } from '../../utils/types';
 
 export function StatsDashboard() {
-	const dispatch = useDispatch<Dispatch>();
-	const { statistics, isFetching, isError, errorMessage } = useSelector(statisticsSelector);
+	const dispatch = useAppDispatch();
+	const { statistics, isFetching, isError, errorMessage } = useAppSelector((state) => state.statistics);
 
 	useEffect(() => {
 		dispatch(getStatistics());
 	}, [dispatch]);
 
-	const statsApi: StatisticsPayload = statistics && typeof statistics === 'object'
-		? (statistics as StatisticsPayload)
-		: {};
+	const statsApi: Partial<Statistics> = statistics ?? {};
 
 	const totalCapsules = statsApi.nbCapsules ?? 0;
 	const totalItems = statsApi.nbTotalItems ?? 0;
@@ -84,7 +64,7 @@ export function StatsDashboard() {
 		},
 		{
 			title: 'Valeur estimée',
-			value: `${totalValue.toFixed(2)} €`,
+			value: formatPrice(totalValue),
 			icon: TrendingUp,
 			color: 'text-emerald-600',
 			bgColor: 'bg-emerald-100',

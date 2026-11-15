@@ -1,18 +1,19 @@
 import { Wine, Plus, BarChart3, Sparkles, LogOut, Crown, UserCircle } from 'lucide-react';
 import { Button } from './button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
+import type { AppTab, AuthUser } from '../../utils/types';
 
 interface HeaderProps {
     onAddCapsule: () => void;
-    activeTab: string;
-    onTabChange: (tab: string) => void;
-    user: any | null;
+    activeTab: AppTab;
+    onTabChange: (tab: AppTab) => void;
+    user: AuthUser | null;
     onLogout: () => void;
     canAddCapsule: boolean;
 }
 
 export function Header({ onAddCapsule, activeTab, onTabChange, user, onLogout, canAddCapsule }: HeaderProps) {
-    const tabs = [
+    const tabs: Array<{ id: AppTab; label: string; icon: typeof Wine }> = [
         { id: 'collection', label: 'Ma Collection', icon: Wine },
         { id: 'stats', label: 'Statistiques', icon: BarChart3 },
         { id: 'showcase', label: 'Vitrine', icon: Sparkles },

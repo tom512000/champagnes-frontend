@@ -1,59 +1,16 @@
 import { Heart, Edit2, Eye } from 'lucide-react';
-import { APICapsule } from '../../utils/types';
+import type { APICapsule } from '../../utils/types';
 import { Badge } from '../ui/badge';
 import { getImageUrl } from '../../utils/functions/get-image-url';
+import { getPatternStyle } from '../../utils/capsule-visual';
 
 interface CapsuleCardProps {
 	capsule: APICapsule;
 	onEdit: (capsule: APICapsule) => void;
 	onView: (capsule: APICapsule) => void;
-	onToggleFavorite: (id: number) => void;
+	onToggleFavorite: (id: string) => void;
 	viewMode?: 'grid' | 'list';
 	canManage?: boolean;
-}
-
-const colorNameMap: Record<string, string> = {
-	noir: '#111111',
-	blanc: '#f5f5f5',
-	rouge: '#c1121f',
-	bleu: '#1d4ed8',
-	vert: '#15803d',
-	jaune: '#eab308',
-	or: '#d4af37',
-	argent: '#9ca3af',
-	rose: '#ec4899',
-	orange: '#f97316',
-	violet: '#7c3aed',
-	marron: '#8b5a2b',
-	gris: '#6b7280',
-};
-
-function toCssColor(color: string | undefined, fallback = '#d4af37') {
-	if (!color) return fallback;
-	const normalized = color.toLowerCase().trim();
-	if (normalized.startsWith('#')) return normalized;
-	if (normalized.startsWith('rgb(') || normalized.startsWith('hsl(')) return normalized;
-	return colorNameMap[normalized] || fallback;
-}
-
-function getPatternStyle(capsule: APICapsule): string {
-	const first = toCssColor(capsule.couleurs[0]?.nom, '#d4af37');
-	const second = toCssColor(capsule.couleurs[1]?.nom, '#8b6914');
-	const patterns = ['striped', 'dotted', 'checkered', 'gradient', 'solid'] as const;
-	const pattern = patterns[capsule.id % patterns.length];
-
-	switch (pattern) {
-		case 'striped':
-			return `repeating-linear-gradient(45deg, ${first}, ${first} 4px, ${second} 4px, ${second} 8px)`;
-		case 'dotted':
-			return `radial-gradient(circle at 25% 25%, ${second} 2px, transparent 2px), radial-gradient(circle at 75% 75%, ${second} 2px, transparent 2px), ${first}`;
-		case 'checkered':
-			return `repeating-conic-gradient(${first} 0% 25%, ${second} 0% 50%) 50% / 16px 16px`;
-		case 'gradient':
-			return `linear-gradient(135deg, ${first} 0%, ${second} 100%)`;
-		default:
-			return first;
-	}
 }
 
 function CapsuleVisual({ capsule, size = 'md' }: { capsule: APICapsule; size?: 'sm' | 'md' | 'lg' }) {
@@ -111,10 +68,10 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 
 					<div className="mt-2 flex flex-wrap items-center gap-2">
 						<Badge variant="outline" className="text-xs">
-							{capsule.matiere.nom}
+							{capsule.matiere?.nom ?? '—'}
 						</Badge>
 						<Badge variant="outline" className="text-xs">
-							{capsule.taille.libelle}
+							{capsule.taille?.libelle ?? '—'}
 						</Badge>
 						<Badge variant="outline" className="text-xs">
 							{capsule.muselet ? 'Avec muselet' : 'Sans muselet'}
@@ -191,10 +148,10 @@ export function CapsuleCard({ capsule, onEdit, onView, onToggleFavorite, viewMod
 				{/* Meta info */}
 				<div className="flex flex-wrap items-center justify-center gap-2">
 					<Badge variant="outline" className="text-xs">
-						{capsule.matiere.nom}
+						{capsule.matiere?.nom ?? '—'}
 					</Badge>
 					<Badge variant="outline" className="text-xs">
-						{capsule.taille.libelle}
+						{capsule.taille?.libelle ?? '—'}
 					</Badge>
 					<Badge variant="outline" className="text-xs">
 						{capsule.muselet ? 'Avec muselet' : 'Sans muselet'}

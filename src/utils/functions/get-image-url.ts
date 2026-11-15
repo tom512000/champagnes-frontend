@@ -1,4 +1,8 @@
+import { BACKEND_URL } from '../../config';
+
+/** URL of an uploaded capsule image ("capsule-xxx.png" -> "<backend>/upload/capsule-xxx.png"). */
 export function getImageUrl(path: string): string {
-    const base = import.meta.env.VITE_BACKEND_URL || '';
-    return path.startsWith('http') ? path : `${base}/upload/${path}`;
+    if (/^https?:\/\//.test(path)) return path;
+
+    return `${BACKEND_URL}/upload/${encodeURIComponent(path)}`;
 }

@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Search, SlidersHorizontal, Grid3X3, List, X, Heart } from 'lucide-react';
-import { FilterState, ViewMode } from '../../utils/types';
+import type { FilterState, SortOption, ViewMode } from '../../utils/types';
+import { countActiveFilters, createDefaultFilters } from '../../utils/capsule-query';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -22,13 +24,15 @@ import { Label } from '../ui/label';
 import { Slider } from '../ui/slider';
 import { Switch } from '../ui/switch';
 
+export const SEARCH_DEBOUNCE_MS = 300;
+
 interface CapsuleFiltersProps {
     filters: FilterState;
     onFiltersChange: (filters: FilterState) => void;
     viewMode: ViewMode;
     onViewModeChange: (mode: ViewMode) => void;
-    sortBy: string;
-    onSortChange: (sort: string) => void;
+    sortBy: SortOption;
+    onSortChange: (sort: SortOption) => void;
     totalCount: number;
     filteredCount: number;
     producers: string[];
@@ -59,40 +63,38 @@ export function CapsuleFilters({
     inscriptions,
     places,
 }: CapsuleFiltersProps) {
+    // The search field is debounced: the collection is reloaded once the user stops typing
+    // instead of on every keystroke.
+    const [searchInput, setSearchInput] = useState(filters.search);
+
+    useEffect(() => {
+        setSearchInput(filters.search);
+    }, [filters.search]);
+
+    useEffect(() => {
+        if (searchInput === filters.search) return undefined;
+
+        const timer = window.setTimeout(() => {
+            onFiltersChange({ ...filters, search: searchInput });
+        }, SEARCH_DEBOUNCE_MS);
+
+        return () => window.clearTimeout(timer);
+    }, [searchInput, filters, onFiltersChange]);
+
+    const clearSearch = () => {
+        setSearchInput('');
+        onFiltersChange({ ...filters, search: '' });
+    };
+
     const toggleArrayValue = (arr: string[], value: string): string[] => (
         arr.includes(value) ? arr.filter((item) => item !== value) : [...arr, value]
     );
 
-    const activeFiltersCount = [
-        filters.search,
-        filters.producers.length > 0,
-        filters.couleurs.length > 0,
-        filters.matieres.length > 0,
-        filters.tailles.length > 0,
-        filters.etats.length > 0,
-        filters.decorations.length > 0,
-        filters.inscriptions.length > 0,
-        filters.lieux.length > 0,
-        filters.minRating > 0,
-        filters.muselet !== null,
-        filters.isFavorite,
-    ].filter(Boolean).length;
+    const activeFiltersCount = countActiveFilters(filters);
 
     const clearFilters = () => {
-        onFiltersChange({
-            search: '',
-            producers: [],
-            couleurs: [],
-            matieres: [],
-            tailles: [],
-            etats: [],
-            decorations: [],
-            inscriptions: [],
-            lieux: [],
-            minRating: 0,
-            muselet: null,
-            isFavorite: false,
-        });
+        setSearchInput('');
+        onFiltersChange(createDefaultFilters());
     };
 
     return (
@@ -104,13 +106,16 @@ export function CapsuleFilters({
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         placeholder="Rechercher une capsule..."
-                        value={filters.search}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => onFiltersChange({ ...filters, search: e.target.value })}
+                        value={searchInput}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchInput(e.target.value)}
+                        aria-label="Rechercher une capsule"
                         className="bg-card pl-10"
                     />
-                    {filters.search && (
+                    {searchInput && (
                         <button
-                            onClick={() => onFiltersChange({ ...filters, search: '' })}
+                            type="button"
+                            aria-label="Effacer la recherche"
+                            onClick={clearSearch}
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                         >
                             <X className="h-4 w-4" />
@@ -121,7 +126,7 @@ export function CapsuleFilters({
                 {/* Controls */}
                 <div className="flex items-center gap-2">
                     {/* Sort */}
-                    <Select value={sortBy} onValueChange={onSortChange}>
+                    <Select value={sortBy} onValueChange={(value) => onSortChange(value as SortOption)}>
                         <SelectTrigger className="w-[140px] bg-card sm:w-[180px]">
                             <SelectValue placeholder="Trier par" />
                         </SelectTrigger>
@@ -137,12 +142,16 @@ export function CapsuleFilters({
                     <div className="hidden items-center rounded-lg border border-border bg-card p-1 sm:flex">
                         <button
                             onClick={() => onViewModeChange('grid')}
+                            aria-label="Affichage en grille"
+                            aria-pressed={viewMode === 'grid'}
                             className={`rounded-md p-2 transition-colors ${viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                         >
                             <Grid3X3 className="h-4 w-4" />
                         </button>
                         <button
                             onClick={() => onViewModeChange('list')}
+                            aria-label="Affichage en liste"
+                            aria-pressed={viewMode === 'list'}
                             className={`rounded-md p-2 transition-colors ${viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                         >
                             <List className="h-4 w-4" />
@@ -154,6 +163,8 @@ export function CapsuleFilters({
                         variant={filters.isFavorite ? 'default' : 'outline'}
                         size="icon"
                         onClick={() => onFiltersChange({ ...filters, isFavorite: !filters.isFavorite })}
+                        aria-label="Afficher uniquement les favoris"
+                        aria-pressed={filters.isFavorite}
                         className="shrink-0"
                     >
                         <Heart className={`h-4 w-4 ${filters.isFavorite ? 'fill-current' : ''}`} />
