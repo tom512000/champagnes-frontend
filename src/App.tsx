@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Wine } from 'lucide-react';
 import { Header } from './components/ui/header';
 import { LoginPage } from './pages/login-page';
@@ -9,7 +9,6 @@ import { CapsuleItemModal } from './components/capsule/capsule-item-modal';
 import { CapsuleDetail } from './components/capsule/capsule-detail';
 import { CapsulePagination } from './components/capsule/capsule-pagination';
 import { CapsuleShowcase } from './components/capsule/capsule-showcase';
-import { StatsDashboard } from './components/stats/stats-dashboard';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from './components/ui/empty';
 import { Button } from './components/ui/button';
 import { useAppDispatch, useAppSelector } from './store/hooks';
@@ -40,6 +39,9 @@ import type {
     ViewMode,
 } from './utils/types';
 import './App.css';
+
+// recharts is only needed by the statistics tab: load it on demand to keep the main bundle small.
+const StatsDashboard = lazy(() => import('./components/stats/stats-dashboard').then((module) => ({ default: module.StatsDashboard })));
 
 export default function App() {
     const dispatch = useAppDispatch();
@@ -403,7 +405,11 @@ export default function App() {
                     </div>
                 )}
 
-                {activeTab === 'stats' && <StatsDashboard />}
+                {activeTab === 'stats' && (
+                    <Suspense fallback={<div className="py-12 text-center text-muted-foreground">Chargement...</div>}>
+                        <StatsDashboard />
+                    </Suspense>
+                )}
 
                 {activeTab === 'showcase' && (
                     <CapsuleShowcase capsules={favoriteCapsules} onView={handleViewCapsule} />
