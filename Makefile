@@ -1,73 +1,109 @@
-COMPOSE_DEV = docker compose
-COMPOSE_PROD = docker compose -f docker-compose.prod.yml
+# Champagnes frontend - developer commands
+# Run `make` or `make help` to list the targets.
+#
+# npm commands run inside the dev container by default. Use LOCAL=1 to run them with the local
+# Node.js instead, e.g. `make test LOCAL=1`.
 
-DEV_SERVICE = frontend-dev
+COMPOSE_DEV  = docker compose
+COMPOSE_PROD = docker compose -f docker-compose.prod.yml
+DEV_SERVICE  = frontend-dev
 PROD_SERVICE = frontend
 
-.PHONY: help \
-	up build down restart logs shell install \
-	dev dev-build dev-down dev-restart dev-logs dev-shell dev-install \
-	prod prod-build prod-down prod-restart prod-logs prod-shell \
-	down-all
+ifeq ($(LOCAL),1)
+NPM = npm
+else
+NPM = $(COMPOSE_DEV) run --rm --no-deps $(DEV_SERVICE) npm
+endif
+
+.DEFAULT_GOAL := help
+
+.PHONY: help install up down build restart logs shell \
+	npm test test-watch coverage lint typecheck format check audit build-app \
+	prod prod-build prod-down prod-restart prod-logs prod-shell down-all \
+	dev dev-build dev-down dev-restart dev-logs dev-shell dev-install
 
 help:
-	@echo "Targets disponibles:"
-	@echo "  make dev          -> Lance la stack dev (hot reload)"
-	@echo "  make dev-build    -> Rebuild et lance la stack dev"
-	@echo "  make dev-down     -> Stoppe la stack dev"
-	@echo "  make dev-restart  -> Redemarre la stack dev"
-	@echo "  make dev-logs     -> Logs de la stack dev"
-	@echo "  make dev-shell    -> Shell dans le conteneur dev"
-	@echo "  make dev-install  -> npm install dans le conteneur dev"
-	@echo "  make up           -> Alias de make dev"
-	@echo "  make build        -> Alias de make dev-build"
-	@echo "  make down         -> Alias de make dev-down"
-	@echo "  make restart      -> Alias de make dev-restart"
-	@echo "  make logs         -> Alias de make dev-logs"
-	@echo "  make shell        -> Alias de make dev-shell"
-	@echo "  make install      -> Alias de make dev-install"
-	@echo "  make prod         -> Lance la stack prod"
-	@echo "  make prod-build   -> Rebuild et lance la stack prod"
-	@echo "  make prod-down    -> Stoppe la stack prod"
-	@echo "  make prod-restart -> Redemarre la stack prod"
-	@echo "  make prod-logs    -> Logs de la stack prod"
-	@echo "  make prod-shell   -> Shell dans le conteneur prod"
-	@echo "  make down-all     -> Stoppe dev + prod"
+	@echo "Champagnes frontend - make targets (add LOCAL=1 to run npm locally)"
+	@echo ""
+	@echo "Development (Vite + hot reload: http://localhost:5173)"
+	@echo "  install          Build the dev image and install dependencies"
+	@echo "  up / down        Start / stop the dev server"
+	@echo "  build            Rebuild the dev image and start (after a package.json change)"
+	@echo "  restart          Restart the dev server"
+	@echo "  logs             Follow the dev server logs"
+	@echo "  shell            Shell in the dev container"
+	@echo "  npm c=...        Run npm, e.g. make npm c=\"install foo\""
+	@echo ""
+	@echo "Quality"
+	@echo "  test             Run the test suite (Vitest)"
+	@echo "  test-watch       Run the tests in watch mode"
+	@echo "  coverage         Run the tests with a coverage report (coverage/)"
+	@echo "  lint             ESLint"
+	@echo "  typecheck        TypeScript type checking"
+	@echo "  format           Prettier on src/"
+	@echo "  check            lint + typecheck + test"
+	@echo "  audit            npm audit (production dependencies)"
+	@echo "  build-app        Production build into dist/"
+	@echo ""
+	@echo "Production (nginx: http://localhost:8080, PROD_API_URL / PROD_BACKEND_URL / PROD_PORT to override)"
+	@echo "  prod-build       Build and start the production image"
+	@echo "  prod / prod-down / prod-restart / prod-logs / prod-shell"
+	@echo "  down-all         Stop dev and prod"
 
-dev:
+# ------------------------------------------------------------- development
+
+install: build
+
+up:
 	$(COMPOSE_DEV) up -d
 
-dev-build:
-	$(COMPOSE_DEV) up -d --build
-
-dev-down:
+down:
 	$(COMPOSE_DEV) down
 
-dev-restart: dev-down dev
+build:
+	$(COMPOSE_DEV) up -d --build
 
-dev-logs:
+restart: down up
+
+logs:
 	$(COMPOSE_DEV) logs -f
 
-dev-shell:
+shell:
 	$(COMPOSE_DEV) exec $(DEV_SERVICE) sh
 
-dev-install:
-	$(COMPOSE_DEV) up -d
-	$(COMPOSE_DEV) exec $(DEV_SERVICE) npm install
+npm:
+	$(NPM) $(c)
 
-up: dev
+# ----------------------------------------------------------------- quality
 
-build: dev-build
+test:
+	$(NPM) run test
 
-down: dev-down
+test-watch:
+	$(NPM) run test:watch
 
-restart: dev-restart
+coverage:
+	$(NPM) run test:coverage
 
-logs: dev-logs
+lint:
+	$(NPM) run lint
 
-shell: dev-shell
+typecheck:
+	$(NPM) run typecheck
 
-install: dev-install
+format:
+	$(NPM) run format
+
+check:
+	$(NPM) run check
+
+audit:
+	$(NPM) audit --omit=dev --registry=https://registry.npmjs.org/
+
+build-app:
+	$(NPM) run build
+
+# -------------------------------------------------------------- production
 
 prod:
 	$(COMPOSE_PROD) up -d
@@ -89,3 +125,15 @@ prod-shell:
 down-all:
 	$(COMPOSE_DEV) down
 	$(COMPOSE_PROD) down
+
+# ------------------------------------------- aliases kept for compatibility
+
+dev: up
+dev-build: build
+dev-down: down
+dev-restart: restart
+dev-logs: logs
+dev-shell: shell
+dev-install:
+	$(COMPOSE_DEV) up -d
+	$(COMPOSE_DEV) exec $(DEV_SERVICE) npm install
