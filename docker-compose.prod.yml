@@ -1,3 +1,6 @@
+# Production build served by nginx.
+# The API URLs are baked into the bundle at build time. Override them with PROD_API_URL /
+# PROD_BACKEND_URL (distinct from the VITE_* dev values of .env, which docker compose also reads).
 services:
     frontend:
         build:
@@ -5,10 +8,8 @@ services:
             dockerfile: Dockerfile
             target: prod
             args:
-                VITE_API_URL: http://localhost:8001/api
-                VITE_BACKEND_URL: http://localhost:8001
+                VITE_API_URL: ${PROD_API_URL:-http://localhost:8001/api}
+                VITE_BACKEND_URL: ${PROD_BACKEND_URL:-http://localhost:8001}
         ports:
-            - '8080:80'
-        environment:
-            NODE_ENV: production
+            - '${PROD_PORT:-8080}:80'
         restart: unless-stopped
